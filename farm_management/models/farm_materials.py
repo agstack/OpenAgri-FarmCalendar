@@ -19,13 +19,13 @@ class TreatmentMaterials(NamedHistoricalBaseModel):
     def __str__(self):
         return f'{self.name} - {self.active_substance}'
 
-
 class Fertilizer(TreatmentMaterials):
     class Meta:
         verbose_name = "Fertilizer"
         verbose_name_plural = "Fertilizers"
 
-    nutrient_concentration = models.DecimalField(max_digits=5, decimal_places=2)
+    # NPK ratio, e.g. "15-2-15" or "5-5-5 + 10%" (optional organic content)
+    nutrient_concentration = models.CharField(max_length=64)
 
     def __str__(self):
         return f'{self.name} - {self.active_substance} - {self.nutrient_concentration}'
