@@ -146,6 +146,7 @@ class AgriculturalMachineSerializer(BaseFarmAssetSerializer):
             'hasAgriParcel',
             'purchase_date', 'manufacturer', 'model', 'seria_number',
             'status', 'invalidatedAtTime', 'dateCreated', 'dateModified',
+            'machine_type',
         ]
 
     def to_representation(self, instance):
