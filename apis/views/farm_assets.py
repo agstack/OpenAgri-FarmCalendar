@@ -52,6 +52,6 @@ class AgriculturalMachineViewSet(viewsets.ModelViewSet):
     queryset = AgriculturalMachine.objects.all().order_by('-created_at')
     serializer_class = AgriculturalMachineSerializer
     permission_classes = [permissions.IsAuthenticated]
-    filterset_fields = ['name', 'parcel', 'status']
+    filterset_fields = ['name', 'parcel', 'status', 'machine_type']
 
 
