@@ -7638,6 +7638,8 @@ components:
           type: string
           format: date-time
           readOnly: true
+        machine_type:
+          $ref: '#/components/schemas/MachineTypeEnum'
       required:
       - dateCreated
       - dateModified
@@ -8802,6 +8804,36 @@ components:
       required:
       - lat
       - long
+    MachineTypeEnum:
+      enum:
+      - unspecified
+      - tractor
+      - harvester
+      - sprayer
+      - seeder_planter
+      - fertiliser_spreader
+      - tillage_implement
+      - irrigation_equipment
+      - uav
+      - milking_robot
+      - feeding_equipment
+      - trailer_transport
+      - other
+      type: string
+      description: |-
+        * `unspecified` - Unspecified
+        * `tractor` - Tractor
+        * `harvester` - Harvester
+        * `sprayer` - Sprayer
+        * `seeder_planter` - Seeder/planter
+        * `fertiliser_spreader` - Fertiliser spreader
+        * `tillage_implement` - Tillage implement
+        * `irrigation_equipment` - Irrigation equipment
+        * `uav` - Drone (UAV)
+        * `milking_robot` - Milking robot
+        * `feeding_equipment` - Feeding equipment
+        * `trailer_transport` - Trailer/transport
+        * `other` - Other
     MadeBySensorField:
       type: object
       properties:
@@ -8956,6 +8988,8 @@ components:
           type: string
           format: date-time
           readOnly: true
+        machine_type:
+          $ref: '#/components/schemas/MachineTypeEnum'
     PatchedAlert:
       type: object
       properties:
