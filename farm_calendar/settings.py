@@ -363,8 +363,8 @@ DEFAULT_CALENDAR_ACTIVITY_TYPES = {
         'built_in_class': 'farm_activities.IrrigationOperation',
     },
     'crop_protection':{
-        'name': 'Pesticides',
-        'description': 'Pesticide application',
+        'name': 'Crop Protection',
+        'description': 'Crop Protection application',
         'background_color': '#C5E1A5',
         'border_color': '#8E7F2F',
         'text_color': '#4E342E',

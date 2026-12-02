@@ -83,6 +83,21 @@ class FarmAnimal(FarmAsset):
 
 
 class AgriculturalMachine(FarmAsset):
+    class MachineType(models.TextChoices):
+        UNSPECIFIED = "unspecified", _("Unspecified")
+        TRACTOR = "tractor", _("Tractor")
+        HARVESTER = "harvester", _("Harvester")
+        SPRAYER = "sprayer", _("Sprayer")
+        SEEDER_PLANTER = "seeder_planter", _("Seeder/planter")
+        FERTILISER_SPREADER = "fertiliser_spreader", _("Fertiliser spreader")
+        TILLAGE_IMPLEMENT = "tillage_implement", _("Tillage implement")
+        IRRIGATION_EQUIPMENT = "irrigation_equipment", _("Irrigation equipment")
+        UAV = "uav", _("Drone (UAV)")
+        MILKING_ROBOT = "milking_robot", _("Milking robot")
+        FEEDING_EQUIPMENT = "feeding_equipment", _("Feeding equipment")
+        TRAILER_TRANSPORT = "trailer_transport", _("Trailer/transport")
+        OTHER = "other", _("Other")
+
     class Meta:
         verbose_name = "Farm Machine"
         verbose_name_plural = "Farm Machines"
@@ -91,10 +106,18 @@ class AgriculturalMachine(FarmAsset):
     manufacturer = models.CharField(max_length=255)
     model = models.CharField(max_length=255)
     seria_number = models.CharField(max_length=255)
+    machine_type = models.CharField(
+        _("Machine Type"),
+        max_length=32,
+        choices=MachineType.choices,
+        default=MachineType.UNSPECIFIED,
+    )
 
     def __str__(self):
-        return f'{self.name} - {self.manufacturer} - {self.model}'
-
+        return (
+            f'{self.name} - {self.get_machine_type_display()} - '
+            f'{self.manufacturer} - {self.model}'
+        )
 
 class FarmSensor(FarmAsset):
     class Meta:
