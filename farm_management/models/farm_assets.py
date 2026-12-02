@@ -96,6 +96,17 @@ class AgriculturalMachine(FarmAsset):
         MILKING_ROBOT = "milking_robot", _("Milking robot")
         FEEDING_EQUIPMENT = "feeding_equipment", _("Feeding equipment")
         TRAILER_TRANSPORT = "trailer_transport", _("Trailer/transport")
+        UTILITY_VEHICLE = "utility_vehicle", _("Utility vehicle")
+        LOADER_HANDLER = "loader_handler", _("Loader/handler")
+        MANURE_SPREADER = "manure_spreader", _("Manure/slurry spreader")
+        MECHANICAL_WEEDER = "mechanical_weeder", _("Mechanical weeder")
+        FORAGE_EQUIPMENT = "forage_equipment", _("Forage/hay equipment")
+        ORCHARD_VINEYARD_EQUIPMENT = "orchard_vineyard_equipment", _("Orchard/vineyard equipment")
+        POST_HARVEST_EQUIPMENT = "post_harvest_equipment", _("Post-harvest equipment")
+        MILKING_EQUIPMENT = "milking_equipment", _("Milking parlour/machine")
+        BARN_EQUIPMENT = "barn_equipment", _("Barn/manure handling")
+        FIELD_ROBOT = "field_robot", _("Field robot")
+        COMPOST_EQUIPMENT = "compost_equipment", _("Compost/biomass equipment")
         OTHER = "other", _("Other")
 
     class Meta:
