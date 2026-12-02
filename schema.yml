@@ -259,6 +259,60 @@ paths:
           - json
           - jsonld
       - in: query
+        name: machine_type
+        schema:
+          type: string
+          enum:
+          - barn_equipment
+          - compost_equipment
+          - feeding_equipment
+          - fertiliser_spreader
+          - field_robot
+          - forage_equipment
+          - harvester
+          - irrigation_equipment
+          - loader_handler
+          - manure_spreader
+          - mechanical_weeder
+          - milking_equipment
+          - milking_robot
+          - orchard_vineyard_equipment
+          - other
+          - post_harvest_equipment
+          - seeder_planter
+          - sprayer
+          - tillage_implement
+          - tractor
+          - trailer_transport
+          - uav
+          - unspecified
+          - utility_vehicle
+        description: |-
+          * `unspecified` - Unspecified
+          * `tractor` - Tractor
+          * `harvester` - Harvester
+          * `sprayer` - Sprayer
+          * `seeder_planter` - Seeder/planter
+          * `fertiliser_spreader` - Fertiliser spreader
+          * `tillage_implement` - Tillage implement
+          * `irrigation_equipment` - Irrigation equipment
+          * `uav` - Drone (UAV)
+          * `milking_robot` - Milking robot
+          * `feeding_equipment` - Feeding equipment
+          * `trailer_transport` - Trailer/transport
+          * `utility_vehicle` - Utility vehicle
+          * `loader_handler` - Loader/handler
+          * `manure_spreader` - Manure/slurry spreader
+          * `mechanical_weeder` - Mechanical weeder
+          * `forage_equipment` - Forage/hay equipment
+          * `orchard_vineyard_equipment` - Orchard/vineyard equipment
+          * `post_harvest_equipment` - Post-harvest equipment
+          * `milking_equipment` - Milking parlour/machine
+          * `barn_equipment` - Barn/manure handling
+          * `field_robot` - Field robot
+          * `compost_equipment` - Compost/biomass equipment
+          * `other` - Other
+      - in: query
         name: name
         schema:
           type: string
@@ -8818,6 +8872,17 @@ components:
       - milking_robot
       - feeding_equipment
       - trailer_transport
+      - utility_vehicle
+      - loader_handler
+      - manure_spreader
+      - mechanical_weeder
+      - forage_equipment
+      - orchard_vineyard_equipment
+      - post_harvest_equipment
+      - milking_equipment
+      - barn_equipment
+      - field_robot
+      - compost_equipment
       - other
       type: string
       description: |-
@@ -8833,6 +8898,17 @@ components:
         * `milking_robot` - Milking robot
         * `feeding_equipment` - Feeding equipment
         * `trailer_transport` - Trailer/transport
+        * `utility_vehicle` - Utility vehicle
+        * `loader_handler` - Loader/handler
+        * `manure_spreader` - Manure/slurry spreader
+        * `mechanical_weeder` - Mechanical weeder
+        * `forage_equipment` - Forage/hay equipment
+        * `orchard_vineyard_equipment` - Orchard/vineyard equipment
+        * `post_harvest_equipment` - Post-harvest equipment
+        * `milking_equipment` - Milking parlour/machine
+        * `barn_equipment` - Barn/manure handling
+        * `field_robot` - Field robot
+        * `compost_equipment` - Compost/biomass equipment
         * `other` - Other
     MadeBySensorField:
       type: object
