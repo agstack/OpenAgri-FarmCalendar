@@ -3081,6 +3081,247 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/CropPlantingActivities/:
+    get:
+      operationId: api_v1_CropPlantingActivities_list
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: activity_type
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: crop
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: query
+        name: fromDate
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: parcel
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: title
+        schema:
+          type: string
+      - in: query
+        name: toDate
+        schema:
+          type: string
+          format: date-time
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CropPlantingActivity'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CropPlantingActivity'
+          description: ''
+    post:
+      operationId: api_v1_CropPlantingActivities_create
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+          description: ''
+  /api/v1/CropPlantingActivities/{id}/:
+    get:
+      operationId: api_v1_CropPlantingActivities_retrieve
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Planting Activity.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+          description: ''
+    put:
+      operationId: api_v1_CropPlantingActivities_update
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Planting Activity.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+          description: ''
+    patch:
+      operationId: api_v1_CropPlantingActivities_partial_update
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Planting Activity.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCropPlantingActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCropPlantingActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCropPlantingActivity'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+          description: ''
+    delete:
+      operationId: api_v1_CropPlantingActivities_destroy
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Planting Activity.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/CropProtectionOperations/:
     get:
       operationId: api_v1_CropProtectionOperations_list
@@ -8091,6 +8332,66 @@ components:
       - id
       - observedProperty
       - phenomenonTime
+    CropPlantingActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activityType:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        details:
+          type: string
+          nullable: true
+        hasStartDatetime:
+          type: string
+          format: date-time
+        hasEndDatetime:
+          type: string
+          format: date-time
+          nullable: true
+        hasAgriParcel:
+          type: string
+          format: uuid
+          nullable: true
+        responsibleAgent:
+          type: string
+          nullable: true
+        usesAgriculturalMachinery:
+          type: array
+          items:
+            type: string
+            format: uuid
+        isPartOfActivity:
+          type: string
+          format: uuid
+          nullable: true
+        hasAgriCrop:
+          type: string
+          format: uuid
+        plantingFrom:
+          type: string
+          nullable: true
+          maxLength: 255
+        hasAppliedAmount:
+          $ref: '#/components/schemas/AppliedAmmountField'
+        hasArea:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,13}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - activityType
+      - hasAgriCrop
+      - hasAppliedAmount
+      - hasStartDatetime
+      - id
+      - usesAgriculturalMachinery
     CropProtectionOperation:
       type: object
       properties:
@@ -9355,6 +9656,59 @@ components:
         isPartOfActivity:
           type: string
           format: uuid
+          nullable: true
+    PatchedCropPlantingActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activityType:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        details:
+          type: string
+          nullable: true
+        hasStartDatetime:
+          type: string
+          format: date-time
+        hasEndDatetime:
+          type: string
+          format: date-time
+          nullable: true
+        hasAgriParcel:
+          type: string
+          format: uuid
+          nullable: true
+        responsibleAgent:
+          type: string
+          nullable: true
+        usesAgriculturalMachinery:
+          type: array
+          items:
+            type: string
+            format: uuid
+        isPartOfActivity:
+          type: string
+          format: uuid
+          nullable: true
+        hasAgriCrop:
+          type: string
+          format: uuid
+        plantingFrom:
+          type: string
+          nullable: true
+          maxLength: 255
+        hasAppliedAmount:
+          $ref: '#/components/schemas/AppliedAmmountField'
+        hasArea:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,13}(?:\.\d{0,2})?$
           nullable: true
     PatchedCropProtectionOperation:
       type: object

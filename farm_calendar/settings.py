@@ -481,5 +481,15 @@ DEFAULT_CALENDAR_ACTIVITY_TYPES = {
         'category': 'activity',
         'id': '00000000-0000-0000-0000-000000000014',
         'built_in_class': 'farm_activities.AnimalLactatingActivity',
-    }
+    },
+    'crop_planting': {
+        'name': 'Crop Planting',
+        'description': 'Crop planting activity',
+        'background_color': "#DFF2D8",
+        'border_color': "#3B7D23",
+        'text_color': "#1E3A14",
+        'category': 'activity',
+        'id': '00000000-0000-0000-0000-000000000015',
+        'built_in_class': 'farm_activities.CropPlantingActivity',
+    },
 }
