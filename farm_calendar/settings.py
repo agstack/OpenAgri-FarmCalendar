@@ -492,7 +492,7 @@ DEFAULT_CALENDAR_ACTIVITY_TYPES = {
         'id': '00000000-0000-0000-0000-000000000015',
         'built_in_class': 'farm_activities.CropPlantingActivity',
     },
-        'crop_harvest': {
+    'crop_harvest': {
         'name': 'Crop Harvest',
         'description': 'Crop harvest activity',
         'background_color': "#FFDDB0",
@@ -501,5 +501,25 @@ DEFAULT_CALENDAR_ACTIVITY_TYPES = {
         'category': 'activity',
         'id': '00000000-0000-0000-0000-000000000016',
         'built_in_class': 'farm_activities.CropHarvestActivity',
+    },
+    'start_cultivation': {
+        'name': 'Start Cultivation',
+        'description': 'Start of a crop cultivation cycle',
+        'background_color': "#D6EAF8",
+        'border_color': "#2E86C1",
+        'text_color': "#12304A",
+        'category': 'activity',
+        'id': '00000000-0000-0000-0000-000000000017',
+        'built_in_class': 'farm_activities.StartCultivationActivity',
+    },
+    'end_cultivation': {
+        'name': 'End Cultivation',
+        'description': 'End of a crop cultivation cycle',
+        'background_color': "#AED6F1",
+        'border_color': "#1B4F72",
+        'text_color': "#0B2233",
+        'category': 'activity',
+        'id': '00000000-0000-0000-0000-000000000018',
+        'built_in_class': 'farm_activities.EndCultivationActivity',
     },
 }

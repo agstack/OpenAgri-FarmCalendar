@@ -23,7 +23,8 @@ def get_generic_farm_calendar_activity_form(activity_type):
         settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['animal_lactating_activity']['name']: AnimalLactatingActivityForm,
         settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['crop_planting']['name']: CropPlantingActivityForm,
         settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['crop_harvest']['name']: CropHarvestActivityForm,
-
+        settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['start_cultivation']['name']: StartCultivationActivityForm,
+        settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['end_cultivation']['name']: EndCultivationActivityForm,
     }
 
     activity_type_instance = FarmCalendarActivityType.objects.filter(name=activity_type).first()

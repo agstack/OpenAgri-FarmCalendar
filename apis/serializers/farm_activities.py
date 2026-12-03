@@ -37,6 +37,8 @@ from farm_activities.models import (
     AnimalLactatingActivity,
     CropPlantingActivity,
     CropHarvestActivity,
+    StartCultivationActivity,
+    EndCultivationActivity,
 )
 
 from .base import URNRelatedField, URNCharField
@@ -865,4 +867,72 @@ class CropHarvestActivitySerializer(FarmCalendarActivitySerializer):
     def to_representation(self, instance):
         representation = super().to_representation(instance)
         representation['@type'] = 'CropHarvestActivity'
+        return representation
+
+
+class StartCultivationActivitySerializer(FarmCalendarActivitySerializer):
+    hasAgriCrop = URNRelatedField(
+        class_names=['FarmCrop'],
+        queryset=FarmCrop.objects.all(),
+        source='crop'
+    )
+
+    cultivationSeason = serializers.CharField(
+        source='cultivation_season',
+        max_length=255,
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
+
+    class Meta:
+        model = StartCultivationActivity
+        fields = [
+            'id',
+            'activityType', 'title', 'details',
+            'hasStartDatetime', 'hasEndDatetime',
+            'hasAgriParcel',
+            'responsibleAgent', 'usesAgriculturalMachinery',
+            'isPartOfActivity',
+            'hasAgriCrop',
+            'cultivationSeason',
+        ]
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['@type'] = 'StartCultivationActivity'
+        return representation
+
+
+class EndCultivationActivitySerializer(FarmCalendarActivitySerializer):
+    hasAgriCrop = URNRelatedField(
+        class_names=['FarmCrop'],
+        queryset=FarmCrop.objects.all(),
+        source='crop'
+    )
+
+    cultivationSeason = serializers.CharField(
+        source='cultivation_season',
+        max_length=255,
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
+
+    class Meta:
+        model = EndCultivationActivity
+        fields = [
+            'id',
+            'activityType', 'title', 'details',
+            'hasStartDatetime', 'hasEndDatetime',
+            'hasAgriParcel',
+            'responsibleAgent', 'usesAgriculturalMachinery',
+            'isPartOfActivity',
+            'hasAgriCrop',
+            'cultivationSeason',
+        ]
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['@type'] = 'EndCultivationActivity'
         return representation

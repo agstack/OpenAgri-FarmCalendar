@@ -252,3 +252,43 @@ class CropHarvestActivity(FarmCalendarActivity):
 
     # OCSM: hasArea
     area = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
+
+
+class StartCultivationActivity(FarmCalendarActivity):
+
+    ACTIVITY_NAME = settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['start_cultivation']['name']
+
+    class Meta:
+        verbose_name = "Start Cultivation Activity"
+        verbose_name_plural = "Start Cultivation Activities"
+
+    # OCSM: hasAgriCrop
+    crop = models.ForeignKey(
+        'farm_management.FarmCrop',
+        on_delete=models.CASCADE,
+        blank=False,
+        null=False,
+    )
+
+    # OCSM: cultivationSeason (plain string, e.g. "2026/2027")
+    cultivation_season = models.CharField(max_length=255, blank=True, null=True)
+
+# probably usefull in the future to setup a generic crop activity sa base for all these as well...
+class EndCultivationActivity(FarmCalendarActivity):
+
+    ACTIVITY_NAME = settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['end_cultivation']['name']
+
+    class Meta:
+        verbose_name = "End Cultivation Activity"
+        verbose_name_plural = "End Cultivation Activities"
+
+    # OCSM: hasAgriCrop
+    crop = models.ForeignKey(
+        'farm_management.FarmCrop',
+        on_delete=models.CASCADE,
+        blank=False,
+        null=False,
+    )
+
+    # OCSM: cultivationSeason (plain string, e.g. "2026/2027")
+    cultivation_season = models.CharField(max_length=255, blank=True, null=True)

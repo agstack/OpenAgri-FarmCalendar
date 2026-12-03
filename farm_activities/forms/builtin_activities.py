@@ -32,6 +32,8 @@ from ..models import (
     AnimalLactatingActivity,
     CropPlantingActivity,
     CropHarvestActivity,
+    StartCultivationActivity,
+    EndCultivationActivity,
 )
 from farm_management.models import CompostMaterial
 
@@ -175,3 +177,11 @@ class CropPlantingActivityForm(FarmCalendarActivityForm):
 class CropHarvestActivityForm(FarmCalendarActivityForm):
     class Meta(FarmCalendarActivityForm.Meta):
         model = CropHarvestActivity
+
+class StartCultivationActivityForm(FarmCalendarActivityForm):
+    class Meta(FarmCalendarActivityForm.Meta):
+        model = StartCultivationActivity
+
+class EndCultivationActivityForm(FarmCalendarActivityForm):
+    class Meta(FarmCalendarActivityForm.Meta):
+        model = EndCultivationActivity

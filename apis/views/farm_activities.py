@@ -21,6 +21,8 @@ from farm_activities.models import (
     AnimalLactatingActivity,
     CropPlantingActivity,
     CropHarvestActivity,
+    StartCultivationActivity,
+    EndCultivationActivity,
 )
 from ..serializers import (
     FarmCalendarActivitySerializer,
@@ -43,6 +45,8 @@ from ..serializers import (
     AnimalLactatingActivitySerializer,
     CropPlantingActivitySerializer,
     CropHarvestActivitySerializer,
+    StartCultivationActivitySerializer,
+    EndCultivationActivitySerializer,
 )
 
 from ..filters import (
@@ -65,6 +69,8 @@ from ..filters import (
     AnimalLactatingActivityFilter,
     CropPlantingActivityFilter,
     CropHarvestActivityFilter,
+    StartCultivationActivityFilter,
+    EndCultivationActivityFilter,
 )
 
 
@@ -289,3 +295,22 @@ class CropHarvestActivityViewSet(viewsets.ModelViewSet):
     serializer_class = CropHarvestActivitySerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_class = CropHarvestActivityFilter
+
+class StartCultivationActivityViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint that allows StartCultivationActivity to be viewed or edited.
+    """
+    queryset = StartCultivationActivity.objects.all().order_by('-start_datetime')
+    serializer_class = StartCultivationActivitySerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filterset_class = StartCultivationActivityFilter
+
+
+class EndCultivationActivityViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint that allows EndCultivationActivity to be viewed or edited.
+    """
+    queryset = EndCultivationActivity.objects.all().order_by('-start_datetime')
+    serializer_class = EndCultivationActivitySerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filterset_class = EndCultivationActivityFilter
