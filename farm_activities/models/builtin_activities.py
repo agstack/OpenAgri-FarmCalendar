@@ -230,3 +230,25 @@ class CropPlantingActivity(FarmCalendarActivity):
     # OCSM: hasArea
     area = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
 
+class CropHarvestActivity(FarmCalendarActivity):
+
+    ACTIVITY_NAME = settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['crop_harvest']['name']
+
+    class Meta:
+        verbose_name = "Crop Harvest Activity"
+        verbose_name_plural = "Crop Harvest Activities"
+
+    # OCSM: hasAgriCrop
+    crop = models.ForeignKey(
+        'farm_management.FarmCrop',
+        on_delete=models.CASCADE,
+        blank=False,
+        null=False,
+    )
+
+    # OCSM: productionAmount -> {unit, numericValue}
+    production_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    production_amount_unit = models.CharField(max_length=255)
+
+    # OCSM: hasArea
+    area = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)

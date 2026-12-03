@@ -35,6 +35,7 @@ from .views import (
     AnimalLactatingActivityViewSet,
     BulkAnimalLactatingActivitiesView,
     CropPlantingActivityViewSet,
+    CropHarvestActivityViewSet,
 )
 
 router = routers.DefaultRouter()
@@ -66,6 +67,7 @@ router.register(r'CompostTurningOperations', CompostTurningOperationViewSet)
 router.register(r'AnimalActivities', AnimalActivityViewSet)
 router.register(r'AnimalLactatingActivities', AnimalLactatingActivityViewSet)
 router.register(r'CropPlantingActivities', CropPlantingActivityViewSet)
+router.register(r'CropHarvestActivities', CropHarvestActivityViewSet)
 
 
 

@@ -27,6 +27,7 @@ from farm_activities.models import (
     AnimalActivity,
     AnimalLactatingActivity,
     CropPlantingActivity,
+    CropHarvestActivity,
 )
 
 
@@ -168,4 +169,9 @@ class AnimalLactatingActivityFilter(BaseCalendarActivityFilter):
 class CropPlantingActivityFilter(BaseCalendarActivityFilter):
     class Meta(BaseCalendarActivityFilter.Meta):
         model = CropPlantingActivity
+        fields = ['title', 'activity_type', 'parcel', 'crop']
+
+class CropHarvestActivityFilter(BaseCalendarActivityFilter):
+    class Meta(BaseCalendarActivityFilter.Meta):
+        model = CropHarvestActivity
         fields = ['title', 'activity_type', 'parcel', 'crop']

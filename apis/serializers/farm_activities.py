@@ -36,6 +36,7 @@ from farm_activities.models import (
     AnimalActivity,
     AnimalLactatingActivity,
     CropPlantingActivity,
+    CropHarvestActivity,
 )
 
 from .base import URNRelatedField, URNCharField
@@ -827,4 +828,41 @@ class CropPlantingActivitySerializer(FarmCalendarActivitySerializer):
     def to_representation(self, instance):
         representation = super().to_representation(instance)
         representation['@type'] = 'CropPlantingActivity'
+        return representation
+
+
+class CropHarvestActivitySerializer(FarmCalendarActivitySerializer):
+    hasAgriCrop = URNRelatedField(
+        class_names=['FarmCrop'],
+        queryset=FarmCrop.objects.all(),
+        source='crop'
+    )
+
+    productionAmount = quantity_value_serializer_factory('production_amount_unit', 'production_amount')(source='*')
+
+    hasArea = serializers.DecimalField(
+        source='area',
+        max_digits=15,
+        decimal_places=2,
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = CropHarvestActivity
+        fields = [
+            'id',
+            'activityType', 'title', 'details',
+            'hasStartDatetime', 'hasEndDatetime',
+            'hasAgriParcel',
+            'responsibleAgent', 'usesAgriculturalMachinery',
+            'isPartOfActivity',
+            'hasAgriCrop',
+            'productionAmount',
+            'hasArea',
+        ]
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['@type'] = 'CropHarvestActivity'
         return representation

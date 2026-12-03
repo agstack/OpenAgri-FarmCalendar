@@ -492,4 +492,14 @@ DEFAULT_CALENDAR_ACTIVITY_TYPES = {
         'id': '00000000-0000-0000-0000-000000000015',
         'built_in_class': 'farm_activities.CropPlantingActivity',
     },
+        'crop_harvest': {
+        'name': 'Crop Harvest',
+        'description': 'Crop harvest activity',
+        'background_color': "#FFDDB0",
+        'border_color': "#D2691E",
+        'text_color': "#4A2306",
+        'category': 'activity',
+        'id': '00000000-0000-0000-0000-000000000016',
+        'built_in_class': 'farm_activities.CropHarvestActivity',
+    },
 }
