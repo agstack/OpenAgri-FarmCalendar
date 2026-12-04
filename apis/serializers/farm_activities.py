@@ -35,6 +35,10 @@ from farm_activities.models import (
     CompostTurningOperation,
     AnimalActivity,
     AnimalLactatingActivity,
+    CropPlantingActivity,
+    CropHarvestActivity,
+    StartCultivationActivity,
+    EndCultivationActivity,
 )
 
 from .base import URNRelatedField, URNCharField
@@ -781,3 +785,154 @@ class AnimalLactatingActivitySerializer(AnimalActivitySerializer):
             'hasProtein',
             'hasDryMatter'
         ]
+
+
+class CropPlantingActivitySerializer(FarmCalendarActivitySerializer):
+    hasAgriCrop = URNRelatedField(
+        class_names=['FarmCrop'],
+        queryset=FarmCrop.objects.all(),
+        source='crop'
+    )
+
+    plantingFrom = serializers.CharField(
+        source='planting_from',
+        max_length=255,
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
+
+    hasAppliedAmount = AppliedAmmountFieldSerializer(source='*')
+
+    hasArea = serializers.DecimalField(
+        source='area',
+        max_digits=15,
+        decimal_places=2,
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = CropPlantingActivity
+        fields = [
+            'id',
+            'activityType', 'title', 'details',
+            'hasStartDatetime', 'hasEndDatetime',
+            'hasAgriParcel',
+            'responsibleAgent', 'usesAgriculturalMachinery',
+            'isPartOfActivity',
+            'hasAgriCrop',
+            'plantingFrom',
+            'hasAppliedAmount',
+            'hasArea',
+        ]
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['@type'] = 'CropPlantingActivity'
+        return representation
+
+
+class CropHarvestActivitySerializer(FarmCalendarActivitySerializer):
+    hasAgriCrop = URNRelatedField(
+        class_names=['FarmCrop'],
+        queryset=FarmCrop.objects.all(),
+        source='crop'
+    )
+
+    productionAmount = quantity_value_serializer_factory('production_amount_unit', 'production_amount')(source='*')
+
+    hasArea = serializers.DecimalField(
+        source='area',
+        max_digits=15,
+        decimal_places=2,
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = CropHarvestActivity
+        fields = [
+            'id',
+            'activityType', 'title', 'details',
+            'hasStartDatetime', 'hasEndDatetime',
+            'hasAgriParcel',
+            'responsibleAgent', 'usesAgriculturalMachinery',
+            'isPartOfActivity',
+            'hasAgriCrop',
+            'productionAmount',
+            'hasArea',
+        ]
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['@type'] = 'CropHarvestActivity'
+        return representation
+
+
+class StartCultivationActivitySerializer(FarmCalendarActivitySerializer):
+    hasAgriCrop = URNRelatedField(
+        class_names=['FarmCrop'],
+        queryset=FarmCrop.objects.all(),
+        source='crop'
+    )
+
+    cultivationSeason = serializers.CharField(
+        source='cultivation_season',
+        max_length=255,
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
+
+    class Meta:
+        model = StartCultivationActivity
+        fields = [
+            'id',
+            'activityType', 'title', 'details',
+            'hasStartDatetime', 'hasEndDatetime',
+            'hasAgriParcel',
+            'responsibleAgent', 'usesAgriculturalMachinery',
+            'isPartOfActivity',
+            'hasAgriCrop',
+            'cultivationSeason',
+        ]
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['@type'] = 'StartCultivationActivity'
+        return representation
+
+
+class EndCultivationActivitySerializer(FarmCalendarActivitySerializer):
+    hasAgriCrop = URNRelatedField(
+        class_names=['FarmCrop'],
+        queryset=FarmCrop.objects.all(),
+        source='crop'
+    )
+
+    cultivationSeason = serializers.CharField(
+        source='cultivation_season',
+        max_length=255,
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
+
+    class Meta:
+        model = EndCultivationActivity
+        fields = [
+            'id',
+            'activityType', 'title', 'details',
+            'hasStartDatetime', 'hasEndDatetime',
+            'hasAgriParcel',
+            'responsibleAgent', 'usesAgriculturalMachinery',
+            'isPartOfActivity',
+            'hasAgriCrop',
+            'cultivationSeason',
+        ]
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['@type'] = 'EndCultivationActivity'
+        return representation

@@ -26,6 +26,10 @@ from farm_activities.models import (
     CompostTurningOperation,
     AnimalActivity,
     AnimalLactatingActivity,
+    CropPlantingActivity,
+    CropHarvestActivity,
+    StartCultivationActivity,
+    EndCultivationActivity,
 )
 
 
@@ -163,3 +167,24 @@ class AnimalLactatingActivityFilter(BaseCalendarActivityFilter):
     class Meta(BaseCalendarActivityFilter.Meta):
         model = AnimalLactatingActivity
         fields = ['title', 'activity_type', 'parcel', 'animal']
+
+class CropPlantingActivityFilter(BaseCalendarActivityFilter):
+    class Meta(BaseCalendarActivityFilter.Meta):
+        model = CropPlantingActivity
+        fields = ['title', 'activity_type', 'parcel', 'crop']
+
+class CropHarvestActivityFilter(BaseCalendarActivityFilter):
+    class Meta(BaseCalendarActivityFilter.Meta):
+        model = CropHarvestActivity
+        fields = ['title', 'activity_type', 'parcel', 'crop']
+
+class StartCultivationActivityFilter(BaseCalendarActivityFilter):
+    class Meta(BaseCalendarActivityFilter.Meta):
+        model = StartCultivationActivity
+        fields = ['title', 'activity_type', 'parcel', 'crop', 'cultivation_season']
+
+
+class EndCultivationActivityFilter(BaseCalendarActivityFilter):
+    class Meta(BaseCalendarActivityFilter.Meta):
+        model = EndCultivationActivity
+        fields = ['title', 'activity_type', 'parcel', 'crop', 'cultivation_season']

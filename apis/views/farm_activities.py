@@ -19,6 +19,10 @@ from farm_activities.models import (
     CompostTurningOperation,
     AnimalActivity,
     AnimalLactatingActivity,
+    CropPlantingActivity,
+    CropHarvestActivity,
+    StartCultivationActivity,
+    EndCultivationActivity,
 )
 from ..serializers import (
     FarmCalendarActivitySerializer,
@@ -39,6 +43,10 @@ from ..serializers import (
     CompostTurningOperationSerializer,
     AnimalActivitySerializer,
     AnimalLactatingActivitySerializer,
+    CropPlantingActivitySerializer,
+    CropHarvestActivitySerializer,
+    StartCultivationActivitySerializer,
+    EndCultivationActivitySerializer,
 )
 
 from ..filters import (
@@ -59,6 +67,10 @@ from ..filters import (
     CompostTurningOperationFilter,
     AnimalActivityFilter,
     AnimalLactatingActivityFilter,
+    CropPlantingActivityFilter,
+    CropHarvestActivityFilter,
+    StartCultivationActivityFilter,
+    EndCultivationActivityFilter,
 )
 
 
@@ -265,3 +277,40 @@ class AnimalLactatingActivityViewSet(viewsets.ModelViewSet):
     serializer_class = AnimalLactatingActivitySerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_class = AnimalLactatingActivityFilter
+
+class CropPlantingActivityViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint that allows CropPlantingActivity to be viewed or edited.
+    """
+    queryset = CropPlantingActivity.objects.all().order_by('-start_datetime')
+    serializer_class = CropPlantingActivitySerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filterset_class = CropPlantingActivityFilter
+
+class CropHarvestActivityViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint that allows CropHarvestActivity to be viewed or edited.
+    """
+    queryset = CropHarvestActivity.objects.all().order_by('-start_datetime')
+    serializer_class = CropHarvestActivitySerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filterset_class = CropHarvestActivityFilter
+
+class StartCultivationActivityViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint that allows StartCultivationActivity to be viewed or edited.
+    """
+    queryset = StartCultivationActivity.objects.all().order_by('-start_datetime')
+    serializer_class = StartCultivationActivitySerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filterset_class = StartCultivationActivityFilter
+
+
+class EndCultivationActivityViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint that allows EndCultivationActivity to be viewed or edited.
+    """
+    queryset = EndCultivationActivity.objects.all().order_by('-start_datetime')
+    serializer_class = EndCultivationActivitySerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filterset_class = EndCultivationActivityFilter

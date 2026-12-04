@@ -3081,6 +3081,488 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/CropHarvestActivities/:
+    get:
+      operationId: api_v1_CropHarvestActivities_list
+      description: API endpoint that allows CropHarvestActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: activity_type
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: crop
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: query
+        name: fromDate
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: parcel
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: title
+        schema:
+          type: string
+      - in: query
+        name: toDate
+        schema:
+          type: string
+          format: date-time
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CropHarvestActivity'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CropHarvestActivity'
+          description: ''
+    post:
+      operationId: api_v1_CropHarvestActivities_create
+      description: API endpoint that allows CropHarvestActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CropHarvestActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CropHarvestActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CropHarvestActivity'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropHarvestActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropHarvestActivity'
+          description: ''
+  /api/v1/CropHarvestActivities/{id}/:
+    get:
+      operationId: api_v1_CropHarvestActivities_retrieve
+      description: API endpoint that allows CropHarvestActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Harvest Activity.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropHarvestActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropHarvestActivity'
+          description: ''
+    put:
+      operationId: api_v1_CropHarvestActivities_update
+      description: API endpoint that allows CropHarvestActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Harvest Activity.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CropHarvestActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CropHarvestActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CropHarvestActivity'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropHarvestActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropHarvestActivity'
+          description: ''
+    patch:
+      operationId: api_v1_CropHarvestActivities_partial_update
+      description: API endpoint that allows CropHarvestActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Harvest Activity.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCropHarvestActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCropHarvestActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCropHarvestActivity'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropHarvestActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropHarvestActivity'
+          description: ''
+    delete:
+      operationId: api_v1_CropHarvestActivities_destroy
+      description: API endpoint that allows CropHarvestActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Harvest Activity.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/CropPlantingActivities/:
+    get:
+      operationId: api_v1_CropPlantingActivities_list
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: activity_type
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: crop
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: query
+        name: fromDate
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: parcel
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: title
+        schema:
+          type: string
+      - in: query
+        name: toDate
+        schema:
+          type: string
+          format: date-time
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CropPlantingActivity'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CropPlantingActivity'
+          description: ''
+    post:
+      operationId: api_v1_CropPlantingActivities_create
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+          description: ''
+  /api/v1/CropPlantingActivities/{id}/:
+    get:
+      operationId: api_v1_CropPlantingActivities_retrieve
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Planting Activity.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+          description: ''
+    put:
+      operationId: api_v1_CropPlantingActivities_update
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Planting Activity.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CropPlantingActivity'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+          description: ''
+    patch:
+      operationId: api_v1_CropPlantingActivities_partial_update
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Planting Activity.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCropPlantingActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCropPlantingActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCropPlantingActivity'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CropPlantingActivity'
+          description: ''
+    delete:
+      operationId: api_v1_CropPlantingActivities_destroy
+      description: API endpoint that allows CropPlantingActivity to be viewed or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Crop Planting Activity.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/CropProtectionOperations/:
     get:
       operationId: api_v1_CropProtectionOperations_list
@@ -3795,6 +4277,257 @@ paths:
           type: string
           format: uuid
         description: A UUID string identifying this Disease Detection Observation.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/EndCultivationActivities/:
+    get:
+      operationId: api_v1_EndCultivationActivities_list
+      description: API endpoint that allows EndCultivationActivity to be viewed or
+        edited.
+      parameters:
+      - in: query
+        name: activity_type
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: crop
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cultivation_season
+        schema:
+          type: string
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: query
+        name: fromDate
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: parcel
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: title
+        schema:
+          type: string
+      - in: query
+        name: toDate
+        schema:
+          type: string
+          format: date-time
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EndCultivationActivity'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EndCultivationActivity'
+          description: ''
+    post:
+      operationId: api_v1_EndCultivationActivities_create
+      description: API endpoint that allows EndCultivationActivity to be viewed or
+        edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndCultivationActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EndCultivationActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EndCultivationActivity'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/EndCultivationActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndCultivationActivity'
+          description: ''
+  /api/v1/EndCultivationActivities/{id}/:
+    get:
+      operationId: api_v1_EndCultivationActivities_retrieve
+      description: API endpoint that allows EndCultivationActivity to be viewed or
+        edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this End Cultivation Activity.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/EndCultivationActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndCultivationActivity'
+          description: ''
+    put:
+      operationId: api_v1_EndCultivationActivities_update
+      description: API endpoint that allows EndCultivationActivity to be viewed or
+        edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this End Cultivation Activity.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndCultivationActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EndCultivationActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EndCultivationActivity'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/EndCultivationActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndCultivationActivity'
+          description: ''
+    patch:
+      operationId: api_v1_EndCultivationActivities_partial_update
+      description: API endpoint that allows EndCultivationActivity to be viewed or
+        edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this End Cultivation Activity.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEndCultivationActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEndCultivationActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEndCultivationActivity'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/EndCultivationActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndCultivationActivity'
+          description: ''
+    delete:
+      operationId: api_v1_EndCultivationActivities_destroy
+      description: API endpoint that allows EndCultivationActivity to be viewed or
+        edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this End Cultivation Activity.
         required: true
       tags:
       - api
@@ -6886,6 +7619,257 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/StartCultivationActivities/:
+    get:
+      operationId: api_v1_StartCultivationActivities_list
+      description: API endpoint that allows StartCultivationActivity to be viewed
+        or edited.
+      parameters:
+      - in: query
+        name: activity_type
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: crop
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: cultivation_season
+        schema:
+          type: string
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: query
+        name: fromDate
+        schema:
+          type: string
+          format: date-time
+      - in: query
+        name: parcel
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: title
+        schema:
+          type: string
+      - in: query
+        name: toDate
+        schema:
+          type: string
+          format: date-time
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StartCultivationActivity'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StartCultivationActivity'
+          description: ''
+    post:
+      operationId: api_v1_StartCultivationActivities_create
+      description: API endpoint that allows StartCultivationActivity to be viewed
+        or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartCultivationActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StartCultivationActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StartCultivationActivity'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/StartCultivationActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartCultivationActivity'
+          description: ''
+  /api/v1/StartCultivationActivities/{id}/:
+    get:
+      operationId: api_v1_StartCultivationActivities_retrieve
+      description: API endpoint that allows StartCultivationActivity to be viewed
+        or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Start Cultivation Activity.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/StartCultivationActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartCultivationActivity'
+          description: ''
+    put:
+      operationId: api_v1_StartCultivationActivities_update
+      description: API endpoint that allows StartCultivationActivity to be viewed
+        or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Start Cultivation Activity.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartCultivationActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StartCultivationActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StartCultivationActivity'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/StartCultivationActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartCultivationActivity'
+          description: ''
+    patch:
+      operationId: api_v1_StartCultivationActivities_partial_update
+      description: API endpoint that allows StartCultivationActivity to be viewed
+        or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Start Cultivation Activity.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStartCultivationActivity'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStartCultivationActivity'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStartCultivationActivity'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/ld+json:
+              schema:
+                $ref: '#/components/schemas/StartCultivationActivity'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartCultivationActivity'
+          description: ''
+    delete:
+      operationId: api_v1_StartCultivationActivities_destroy
+      description: API endpoint that allows StartCultivationActivity to be viewed
+        or edited.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - jsonld
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this Start Cultivation Activity.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/VigorEstimation/:
     get:
       operationId: api_v1_VigorEstimation_list
@@ -8091,6 +9075,122 @@ components:
       - id
       - observedProperty
       - phenomenonTime
+    CropHarvestActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activityType:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        details:
+          type: string
+          nullable: true
+        hasStartDatetime:
+          type: string
+          format: date-time
+        hasEndDatetime:
+          type: string
+          format: date-time
+          nullable: true
+        hasAgriParcel:
+          type: string
+          format: uuid
+          nullable: true
+        responsibleAgent:
+          type: string
+          nullable: true
+        usesAgriculturalMachinery:
+          type: array
+          items:
+            type: string
+            format: uuid
+        isPartOfActivity:
+          type: string
+          format: uuid
+          nullable: true
+        hasAgriCrop:
+          type: string
+          format: uuid
+        productionAmount:
+          $ref: '#/components/schemas/GenericQuantityValueField'
+        hasArea:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,13}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - activityType
+      - hasAgriCrop
+      - hasStartDatetime
+      - id
+      - productionAmount
+      - usesAgriculturalMachinery
+    CropPlantingActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activityType:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        details:
+          type: string
+          nullable: true
+        hasStartDatetime:
+          type: string
+          format: date-time
+        hasEndDatetime:
+          type: string
+          format: date-time
+          nullable: true
+        hasAgriParcel:
+          type: string
+          format: uuid
+          nullable: true
+        responsibleAgent:
+          type: string
+          nullable: true
+        usesAgriculturalMachinery:
+          type: array
+          items:
+            type: string
+            format: uuid
+        isPartOfActivity:
+          type: string
+          format: uuid
+          nullable: true
+        hasAgriCrop:
+          type: string
+          format: uuid
+        plantingFrom:
+          type: string
+          nullable: true
+          maxLength: 255
+        hasAppliedAmount:
+          $ref: '#/components/schemas/AppliedAmmountField'
+        hasArea:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,13}(?:\.\d{0,2})?$
+          nullable: true
+      required:
+      - activityType
+      - hasAgriCrop
+      - hasAppliedAmount
+      - hasStartDatetime
+      - id
+      - usesAgriculturalMachinery
     CropProtectionOperation:
       type: object
       properties:
@@ -8252,6 +9352,58 @@ components:
       - id
       - observedProperty
       - phenomenonTime
+    EndCultivationActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activityType:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        details:
+          type: string
+          nullable: true
+        hasStartDatetime:
+          type: string
+          format: date-time
+        hasEndDatetime:
+          type: string
+          format: date-time
+          nullable: true
+        hasAgriParcel:
+          type: string
+          format: uuid
+          nullable: true
+        responsibleAgent:
+          type: string
+          nullable: true
+        usesAgriculturalMachinery:
+          type: array
+          items:
+            type: string
+            format: uuid
+        isPartOfActivity:
+          type: string
+          format: uuid
+          nullable: true
+        hasAgriCrop:
+          type: string
+          format: uuid
+        cultivationSeason:
+          type: string
+          nullable: true
+          maxLength: 255
+      required:
+      - activityType
+      - hasAgriCrop
+      - hasStartDatetime
+      - id
+      - usesAgriculturalMachinery
     Farm:
       type: object
       properties:
@@ -9356,6 +10508,108 @@ components:
           type: string
           format: uuid
           nullable: true
+    PatchedCropHarvestActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activityType:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        details:
+          type: string
+          nullable: true
+        hasStartDatetime:
+          type: string
+          format: date-time
+        hasEndDatetime:
+          type: string
+          format: date-time
+          nullable: true
+        hasAgriParcel:
+          type: string
+          format: uuid
+          nullable: true
+        responsibleAgent:
+          type: string
+          nullable: true
+        usesAgriculturalMachinery:
+          type: array
+          items:
+            type: string
+            format: uuid
+        isPartOfActivity:
+          type: string
+          format: uuid
+          nullable: true
+        hasAgriCrop:
+          type: string
+          format: uuid
+        productionAmount:
+          $ref: '#/components/schemas/GenericQuantityValueField'
+        hasArea:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,13}(?:\.\d{0,2})?$
+          nullable: true
+    PatchedCropPlantingActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activityType:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        details:
+          type: string
+          nullable: true
+        hasStartDatetime:
+          type: string
+          format: date-time
+        hasEndDatetime:
+          type: string
+          format: date-time
+          nullable: true
+        hasAgriParcel:
+          type: string
+          format: uuid
+          nullable: true
+        responsibleAgent:
+          type: string
+          nullable: true
+        usesAgriculturalMachinery:
+          type: array
+          items:
+            type: string
+            format: uuid
+        isPartOfActivity:
+          type: string
+          format: uuid
+          nullable: true
+        hasAgriCrop:
+          type: string
+          format: uuid
+        plantingFrom:
+          type: string
+          nullable: true
+          maxLength: 255
+        hasAppliedAmount:
+          $ref: '#/components/schemas/AppliedAmmountField'
+        hasArea:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,13}(?:\.\d{0,2})?$
+          nullable: true
     PatchedCropProtectionOperation:
       type: object
       properties:
@@ -9485,6 +10739,52 @@ components:
           type: string
           format: uuid
           nullable: true
+    PatchedEndCultivationActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activityType:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        details:
+          type: string
+          nullable: true
+        hasStartDatetime:
+          type: string
+          format: date-time
+        hasEndDatetime:
+          type: string
+          format: date-time
+          nullable: true
+        hasAgriParcel:
+          type: string
+          format: uuid
+          nullable: true
+        responsibleAgent:
+          type: string
+          nullable: true
+        usesAgriculturalMachinery:
+          type: array
+          items:
+            type: string
+            format: uuid
+        isPartOfActivity:
+          type: string
+          format: uuid
+          nullable: true
+        hasAgriCrop:
+          type: string
+          format: uuid
+        cultivationSeason:
+          type: string
+          nullable: true
+          maxLength: 255
     PatchedFarm:
       type: object
       properties:
@@ -10088,6 +11388,52 @@ components:
           type: string
           format: uuid
           nullable: true
+    PatchedStartCultivationActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activityType:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        details:
+          type: string
+          nullable: true
+        hasStartDatetime:
+          type: string
+          format: date-time
+        hasEndDatetime:
+          type: string
+          format: date-time
+          nullable: true
+        hasAgriParcel:
+          type: string
+          format: uuid
+          nullable: true
+        responsibleAgent:
+          type: string
+          nullable: true
+        usesAgriculturalMachinery:
+          type: array
+          items:
+            type: string
+            format: uuid
+        isPartOfActivity:
+          type: string
+          format: uuid
+          nullable: true
+        hasAgriCrop:
+          type: string
+          format: uuid
+        cultivationSeason:
+          type: string
+          nullable: true
+          maxLength: 255
     PatchedVigorEstimationObservation:
       type: object
       properties:
@@ -10305,6 +11651,58 @@ components:
       - observedProperty
       - phenomenonTime
       - usesPesticide
+    StartCultivationActivity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        activityType:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        details:
+          type: string
+          nullable: true
+        hasStartDatetime:
+          type: string
+          format: date-time
+        hasEndDatetime:
+          type: string
+          format: date-time
+          nullable: true
+        hasAgriParcel:
+          type: string
+          format: uuid
+          nullable: true
+        responsibleAgent:
+          type: string
+          nullable: true
+        usesAgriculturalMachinery:
+          type: array
+          items:
+            type: string
+            format: uuid
+        isPartOfActivity:
+          type: string
+          format: uuid
+          nullable: true
+        hasAgriCrop:
+          type: string
+          format: uuid
+        cultivationSeason:
+          type: string
+          nullable: true
+          maxLength: 255
+      required:
+      - activityType
+      - hasAgriCrop
+      - hasStartDatetime
+      - id
+      - usesAgriculturalMachinery
     StatusEnum:
       enum:
       - 0
