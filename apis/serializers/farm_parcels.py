@@ -1,4 +1,6 @@
+import re
 import uuid
+from decimal import Decimal
 
 import shapely.wkt
 from shapely.errors import ShapelyError
@@ -98,6 +100,37 @@ class FarmSerializer(serializers.ModelSerializer):
 
         return json_ld_representation
 
+    # The phone and VAT ID formats match the dashboard's farm form. They are checked only for new or
+    # changed values, so a farm saved earlier with another format can still be edited; empty is allowed.
+    def _is_new_or_changed(self, attr, value):
+        return self.instance is None or (value or '') != (getattr(self.instance, attr) or '').strip()
+
+    def validate_telephone(self, value):
+        if value and self._is_new_or_changed('telephone', value):
+            problem = telephone_problem(value)
+            if problem:
+                raise serializers.ValidationError(problem)
+        return value
+
+    def validate_vatID(self, value):
+        if value and self._is_new_or_changed('vat_id', value) and not VAT_ID_PATTERN.fullmatch(value):
+            raise serializers.ValidationError("Use only letters, digits, spaces, dots and dashes.")
+        return value
+
+
+TELEPHONE_PATTERN = re.compile(r'\+?[0-9 ().-]+')
+VAT_ID_PATTERN = re.compile(r'[A-Za-z0-9 .-]+')
+
+
+def telephone_problem(value):
+    """Digits, spaces, brackets, dashes and dots with an optional + first, and 6 to 15 digits; None when fine."""
+    if not TELEPHONE_PATTERN.fullmatch(value):
+        return "Use only digits, spaces, brackets, dashes or dots, with an optional + at the start."
+    if not 6 <= len(re.sub(r'[^0-9]', '', value)) <= 15:
+        return "Enter a phone number with 6 to 15 digits."
+    return None
+
+
 def boundary_problem(wkt):
     """Why a parcel boundary in WKT can't be used (longitude first), or None when it's fine."""
     try:
@@ -126,8 +159,8 @@ class GeometrySerializerField(serializers.Serializer):
         }
 
 class LocationSerializerField(serializers.Serializer):
-    lat = serializers.DecimalField(source='latitude', max_digits=17, decimal_places=14)
-    long = serializers.DecimalField(source='longitude', max_digits=17, decimal_places=14)
+    lat = serializers.DecimalField(source='latitude', max_digits=17, decimal_places=14, min_value=Decimal(-90), max_value=Decimal(90))
+    long = serializers.DecimalField(source='longitude', max_digits=17, decimal_places=14, min_value=Decimal(-180), max_value=Decimal(180))
 
     def to_representation(self, instance):
         return {
@@ -139,17 +172,18 @@ class LocationSerializerField(serializers.Serializer):
 
 
 class FarmParcelSerializer(serializers.ModelSerializer):
-    validFrom = serializers.DateTimeField(source='valid_from')
-    validTo = serializers.DateTimeField(source='valid_to')
+    # The validity period, region and toponym are optional, as in the model and Farm Calendar's own form.
+    validFrom = serializers.DateTimeField(source='valid_from', required=False, allow_null=True)
+    validTo = serializers.DateTimeField(source='valid_to', required=False, allow_null=True)
     category = serializers.CharField(source='parcel_type', max_length=50)
     hasAgriCrop = URNRelatedField(class_names=['Crop'], source='farmcrops', many=True, read_only=True)
 
     hasIrrigationFlow = serializers.DecimalField(
-        max_digits=15, decimal_places=2, source='irrigation_flow', allow_null=True
+        max_digits=15, decimal_places=2, source='irrigation_flow', allow_null=True, min_value=Decimal(0)
     )
     category = serializers.CharField(source='parcel_type', max_length=50)
-    inRegion = serializers.CharField(source='in_region', allow_null=True, max_length=255)
-    hasToponym = serializers.CharField(source='has_toponym', allow_null=True, max_length=255)
+    inRegion = serializers.CharField(source='in_region', required=False, allow_null=True, allow_blank=True, max_length=255)
+    hasToponym = serializers.CharField(source='has_toponym', required=False, allow_null=True, allow_blank=True, max_length=255)
     isNitroArea = serializers.BooleanField(source='is_nitro_area')
     isNatura2000Area = serializers.BooleanField(source='is_natura2000_area')
     isPdopgArea = serializers.BooleanField(source='is_pdopg_area')
@@ -174,6 +208,7 @@ class FarmParcelSerializer(serializers.ModelSerializer):
             'hasAgriCrop',
             'farm'
         ]
+        extra_kwargs = {'area': {'min_value': Decimal(0)}}
 
     def validate(self, attrs):
         # A new or changed boundary must be a valid polygon; one saved earlier is left as it is,
@@ -183,6 +218,17 @@ class FarmParcelSerializer(serializers.ModelSerializer):
             problem = boundary_problem(geometry)
             if problem:
                 raise serializers.ValidationError({'hasGeometry': {'asWKT': [problem]}})
+
+        # The period can't end before it starts. When only one date is sent (PATCH), the other is the
+        # stored one; a period saved earlier is only checked once either date changes.
+        dates = {}
+        changed = False
+        for name in ('valid_from', 'valid_to'):
+            stored = getattr(self.instance, name, None)
+            dates[name] = attrs.get(name, stored)
+            changed = changed or (name in attrs and attrs[name] != stored)
+        if changed and dates['valid_from'] and dates['valid_to'] and dates['valid_to'] < dates['valid_from']:
+            raise serializers.ValidationError({'validTo': ["Valid to must be on or after valid from."]})
         return attrs
 
     def to_representation(self, instance):
