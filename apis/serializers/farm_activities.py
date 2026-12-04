@@ -1,4 +1,5 @@
 import uuid
+from decimal import Decimal
 
 from django.conf import settings
 from django.apps import apps
@@ -47,7 +48,12 @@ from ..schemas import generate_urn
 
 def amount_field(**kwargs):
     """An amount stored in a DecimalField(max_digits=10, decimal_places=2) column: never negative."""
-    return serializers.DecimalField(max_digits=10, decimal_places=2, min_value=0, **kwargs)
+    return serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal(0), **kwargs)
+
+
+def area_field(**kwargs):
+    """An area stored in a DecimalField(max_digits=15, decimal_places=2) column: never negative."""
+    return serializers.DecimalField(source='area', max_digits=15, decimal_places=2, min_value=Decimal(0), **kwargs)
 
 
 def whole_number(value):
@@ -148,6 +154,15 @@ class FarmCalendarActivitySerializer(serializers.ModelSerializer):
             'isPartOfActivity'
         ]
 
+    # What an activity can refer to that has a parcel of its own: it must be on the activity's parcel
+    # (anything without a parcel may be used anywhere).
+    SAME_PARCEL_MESSAGES = {
+        'crop': "This crop is on a different parcel from the activity.",
+        'animal': "This animal is on a different parcel from the activity.",
+        'agricultural_machinery': 'Machine "{name}" is on a different parcel from the activity.',
+        'parent_activity': "That {kind} is on a different parcel from this one.",
+    }
+
     def to_representation(self, instance):
         representation = super().to_representation(instance)
 
@@ -158,6 +173,64 @@ class FarmCalendarActivitySerializer(serializers.ModelSerializer):
         }
 
         return json_ld_representation
+
+    def _writable_field_name(self, source):
+        """The name a request gives the model field `source` here, e.g. 'hasEndDatetime', or 'validTo' on alerts."""
+        for name, field in self.fields.items():
+            if field.source == source and not field.read_only and not isinstance(field, serializers.BaseSerializer):
+                return name
+        return None
+
+    def _value_to_save(self, attrs, source):
+        """The value sent, or for a field that wasn't sent (e.g. in a PATCH) the stored one."""
+        if source in attrs:
+            return attrs[source]
+        if self.instance is None:
+            return None
+        if source == 'agricultural_machinery':
+            return list(self.instance.agricultural_machinery.all())
+        return getattr(self.instance, source, None)
+
+    def _end_before_start_errors(self, attrs):
+        start_name = self._writable_field_name('start_datetime')
+        end_name = self._writable_field_name('end_datetime')
+        # Checked only when a date is sent, so other changes to an activity saved earlier with its dates
+        # the wrong way round are still accepted.
+        if not (start_name and end_name and {'start_datetime', 'end_datetime'} & attrs.keys()):
+            return {}
+        start = self._value_to_save(attrs, 'start_datetime')
+        end = self._value_to_save(attrs, 'end_datetime')
+        if start is None or end is None or end >= start:
+            return {}
+        return {end_name: [f"The end can't be before the start ({start_name})."]}
+
+    def _other_parcel_errors(self, attrs):
+        parcel = self._value_to_save(attrs, 'parcel')
+        if parcel is None:
+            return {}
+        errors = {}
+        for source, message in self.SAME_PARCEL_MESSAGES.items():
+            name = self._writable_field_name(source)
+            # Checked only when the parcel or this reference is sent, so other changes to an activity
+            # saved earlier with such a mismatch are still accepted.
+            if name is None or not ({'parcel', source} & attrs.keys()):
+                continue
+            value = self._value_to_save(attrs, source)
+            for item in value if isinstance(value, (list, tuple)) else [value]:
+                item_parcel_id = getattr(item, 'parcel_id', None)
+                if item_parcel_id is not None and item_parcel_id != parcel.pk:
+                    errors.setdefault(name, []).append(message.format(
+                        name=getattr(item, 'name', ''),
+                        kind='observation' if name == 'relatedObservation' else 'activity',
+                    ))
+        return errors
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        errors = {**self._end_before_start_errors(attrs), **self._other_parcel_errors(attrs)}
+        if errors:
+            raise serializers.ValidationError(errors)
+        return attrs
 
 
 class FarmCalendarActivityTypeSerializer(serializers.ModelSerializer):
@@ -482,7 +555,7 @@ class CropGrowthStageObservationSerializer(ObservationSerializer):
 
 
 class BaseParcelAreaObservationSerializer(ObservationSerializer):
-    hasArea = serializers.DecimalField(source='area', max_digits=15, decimal_places=2)
+    hasArea = area_field()
 
     class Meta:
         fields = [
@@ -762,6 +835,10 @@ class AnimalActivitySerializer(FarmCalendarActivitySerializer):
         read_only=True
     )
 
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['@type'] = 'AnimalActivity'
+        return representation
 
 
 class AnimalLactatingActivitySerializer(AnimalActivitySerializer):
@@ -769,7 +846,7 @@ class AnimalLactatingActivitySerializer(AnimalActivitySerializer):
     # Stored in number columns (10 digits, 2 decimals); both are counts, so whole numbers.
     hasDaysInMilk = amount_field(source='days_in_milk', validators=[whole_number])
     hasLactationNumber = serializers.DecimalField(
-        source='lactation_number', max_digits=10, decimal_places=2, min_value=1, validators=[whole_number])
+        source='lactation_number', max_digits=10, decimal_places=2, min_value=Decimal(1), validators=[whole_number])
     hasControl = serializers.CharField(source='control', max_length=255)
 
     hasTotalMilkYield = quantity_value_serializer_factory('total_milk_yield_unit', 'total_milk_yield_amount', numeric=True, unit_nullable=False)(source='*', required=True)
@@ -802,6 +879,11 @@ class AnimalLactatingActivitySerializer(AnimalActivitySerializer):
             'hasDryMatter'
         ]
 
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['@type'] = 'AnimalLactatingActivity'
+        return representation
+
 
 class CropPlantingActivitySerializer(FarmCalendarActivitySerializer):
     hasAgriCrop = URNRelatedField(
@@ -820,13 +902,7 @@ class CropPlantingActivitySerializer(FarmCalendarActivitySerializer):
 
     hasAppliedAmount = AppliedAmmountFieldSerializer(source='*')
 
-    hasArea = serializers.DecimalField(
-        source='area',
-        max_digits=15,
-        decimal_places=2,
-        required=False,
-        allow_null=True,
-    )
+    hasArea = area_field(required=False, allow_null=True)
 
     class Meta:
         model = CropPlantingActivity
@@ -859,13 +935,7 @@ class CropHarvestActivitySerializer(FarmCalendarActivitySerializer):
     productionAmount = quantity_value_serializer_factory(
         'production_amount_unit', 'production_amount', numeric=True, unit_nullable=False)(source='*')
 
-    hasArea = serializers.DecimalField(
-        source='area',
-        max_digits=15,
-        decimal_places=2,
-        required=False,
-        allow_null=True,
-    )
+    hasArea = area_field(required=False, allow_null=True)
 
     class Meta:
         model = CropHarvestActivity
