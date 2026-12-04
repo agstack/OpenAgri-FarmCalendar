@@ -113,10 +113,13 @@ class AgriculturalMachine(FarmAsset):
         verbose_name = "Farm Machine"
         verbose_name_plural = "Farm Machines"
 
-    purchase_date = models.DateField()
-    manufacturer = models.CharField(max_length=255)
-    model = models.CharField(max_length=255)
-    seria_number = models.CharField(max_length=255)
+    # Optional: trailers and simple implements often have no model or serial number, and a
+    # second-hand machine's purchase date may be unknown. (The Weather service uses a drone's
+    # model to find its flight limits; the dashboard asks for it for drones.)
+    purchase_date = models.DateField(blank=True, null=True)
+    manufacturer = models.CharField(max_length=255, blank=True, default='')
+    model = models.CharField(max_length=255, blank=True, default='')
+    seria_number = models.CharField(max_length=255, blank=True, default='')
     machine_type = models.CharField(
         _("Machine Type"),
         max_length=32,
