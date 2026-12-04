@@ -1,5 +1,8 @@
 import uuid
 
+import shapely.wkt
+from shapely.errors import ShapelyError
+from shapely.validation import explain_validity
 from rest_framework import serializers
 
 from farm_management.models import Farm, FarmParcel
@@ -95,6 +98,22 @@ class FarmSerializer(serializers.ModelSerializer):
 
         return json_ld_representation
 
+def boundary_problem(wkt):
+    """Why a parcel boundary in WKT can't be used (longitude first), or None when it's fine."""
+    try:
+        shape = shapely.wkt.loads(wkt)
+    except (ShapelyError, ValueError, TypeError):
+        return "This isn't valid WKT."
+    if shape.is_empty or shape.geom_type not in ('Polygon', 'MultiPolygon'):
+        return "The boundary must be a polygon."
+    min_long, min_lat, max_long, max_lat = shape.bounds
+    if min_long < -180 or max_long > 180 or min_lat < -90 or max_lat > 90:
+        return "Longitude must be between -180 and 180 and latitude between -90 and 90 (WKT lists longitude first)."
+    if not shape.is_valid:
+        return f"The boundary isn't a valid shape: {explain_validity(shape)}."
+    return None
+
+
 class GeometrySerializerField(serializers.Serializer):
     asWKT = serializers.CharField(source='geometry', allow_null=True)
 
@@ -122,15 +141,15 @@ class LocationSerializerField(serializers.Serializer):
 class FarmParcelSerializer(serializers.ModelSerializer):
     validFrom = serializers.DateTimeField(source='valid_from')
     validTo = serializers.DateTimeField(source='valid_to')
-    category = serializers.CharField(source='parcel_type')
+    category = serializers.CharField(source='parcel_type', max_length=50)
     hasAgriCrop = URNRelatedField(class_names=['Crop'], source='farmcrops', many=True, read_only=True)
 
     hasIrrigationFlow = serializers.DecimalField(
         max_digits=15, decimal_places=2, source='irrigation_flow', allow_null=True
     )
-    category = serializers.CharField(source='parcel_type')
-    inRegion = serializers.CharField(source='in_region', allow_null=True)
-    hasToponym = serializers.CharField(source='has_toponym', allow_null=True)
+    category = serializers.CharField(source='parcel_type', max_length=50)
+    inRegion = serializers.CharField(source='in_region', allow_null=True, max_length=255)
+    hasToponym = serializers.CharField(source='has_toponym', allow_null=True, max_length=255)
     isNitroArea = serializers.BooleanField(source='is_nitro_area')
     isNatura2000Area = serializers.BooleanField(source='is_natura2000_area')
     isPdopgArea = serializers.BooleanField(source='is_pdopg_area')
@@ -155,6 +174,16 @@ class FarmParcelSerializer(serializers.ModelSerializer):
             'hasAgriCrop',
             'farm'
         ]
+
+    def validate(self, attrs):
+        # A new or changed boundary must be a valid polygon; one saved earlier is left as it is,
+        # so older parcels can still be edited.
+        geometry = attrs.get('geometry')
+        if geometry and (self.instance is None or geometry != self.instance.geometry):
+            problem = boundary_problem(geometry)
+            if problem:
+                raise serializers.ValidationError({'hasGeometry': {'asWKT': [problem]}})
+        return attrs
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)

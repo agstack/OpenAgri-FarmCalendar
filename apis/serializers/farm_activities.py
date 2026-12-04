@@ -45,11 +45,25 @@ from .base import URNRelatedField, URNCharField
 from ..schemas import generate_urn
 
 
-def quantity_value_serializer_factory(unit_field, value_field):
+def amount_field(**kwargs):
+    """An amount stored in a DecimalField(max_digits=10, decimal_places=2) column: never negative."""
+    return serializers.DecimalField(max_digits=10, decimal_places=2, min_value=0, **kwargs)
+
+
+def whole_number(value):
+    if value is not None and value != value.to_integral_value():
+        raise serializers.ValidationError("Enter a whole number.")
+
+
+def quantity_value_serializer_factory(unit_field, value_field, numeric=False, unit_nullable=True):
+    """
+    numeric: the value is stored in a number column (see amount_field); otherwise in a 255-character text column.
+    unit_nullable: the unit column allows null; for the others null is refused (it would fail in the database).
+    """
 
     class GenericQuantityValueFieldSerializer(serializers.Serializer):
-        unit = serializers.CharField(source=unit_field, allow_null=True, required=False)
-        hasValue = serializers.CharField(source=value_field)
+        unit = serializers.CharField(source=unit_field, allow_null=unit_nullable, required=False, max_length=255)
+        hasValue = amount_field(source=value_field) if numeric else serializers.CharField(source=value_field, max_length=255)
 
 
         def to_representation(self, instance):
@@ -200,8 +214,8 @@ class FarmCalendarActivityTypeSerializer(serializers.ModelSerializer):
 
 
 class AppliedAmmountFieldSerializer(serializers.Serializer):
-    unit = serializers.CharField(source='applied_amount_unit')
-    numericValue = serializers.DecimalField(source='applied_amount', max_digits=17, decimal_places=2)
+    unit = serializers.CharField(source='applied_amount_unit', max_length=255)
+    numericValue = amount_field(source='applied_amount')
 
 
     def to_representation(self, instance):
@@ -233,7 +247,7 @@ class FertilizationOperationSerializer(GenericOperationSerializer):
         source='fertilizer',
         allow_null=True
     )
-    hasApplicationMethod = serializers.CharField(source='application_method', allow_null=True)
+    hasApplicationMethod = serializers.CharField(source='application_method', allow_null=True, max_length=255)
     class Meta:
         model = FertilizationOperation
 
@@ -319,7 +333,7 @@ class CropProtectionOperationSerializer(GenericOperationSerializer):
 
 
 class MadeBySensorFieldSerializer(serializers.Serializer):
-    name = serializers.CharField(source='sensor_id', allow_null=True)
+    name = serializers.CharField(source='sensor_id', allow_null=True, max_length=255)
 
     def to_representation(self, instance):
         uuid_orig_str = getattr(instance, 'sensor_id', '')
@@ -334,7 +348,7 @@ class MadeBySensorFieldSerializer(serializers.Serializer):
 
 class ObservationSerializer(FarmCalendarActivitySerializer):
     phenomenonTime = serializers.DateTimeField(source='start_datetime')
-    observedProperty = serializers.CharField(source='observed_property')
+    observedProperty = serializers.CharField(source='observed_property', max_length=255)
     hasResult = quantity_value_serializer_factory('value_unit', 'value')(source='*')
     madeBySensor = MadeBySensorFieldSerializer(source='*', allow_null=True, required=False)
 
@@ -542,7 +556,7 @@ class SprayingRecommendationObservationSerializer(BaseParcelAreaObservationSeria
 
 class AddRawMaterialCompostQuantitySerializer(serializers.ModelSerializer):
     quantityValue = AppliedAmmountFieldSerializer(source='*')
-    typeName = serializers.CharField(source='material.name')
+    typeName = serializers.CharField(source='material.name', max_length=100)
 
     class Meta:
         model = AddRawMaterialCompostQuantity
@@ -672,7 +686,7 @@ class CompostOperationSerializer(FarmCalendarActivitySerializer):
     # isOperatedOn = serializers.CharField(source='compost_pile_id')
     # isOperatedOn = CompostPileFieldSerializer(source='compost_pile_id')
     isOperatedOn = URNCharField(
-        class_names=['CompostPile'], source='compost_pile_id', read_only=False
+        class_names=['CompostPile'], source='compost_pile_id', read_only=False, max_length=355
     )
     class Meta:
         model = CompostOperation
@@ -752,17 +766,19 @@ class AnimalActivitySerializer(FarmCalendarActivitySerializer):
 
 class AnimalLactatingActivitySerializer(AnimalActivitySerializer):
 
-    hasDaysInMilk = serializers.CharField(source='days_in_milk')
-    hasLactationNumber = serializers.CharField(source='lactation_number')
-    hasControl = serializers.CharField(source='control')
+    # Stored in number columns (10 digits, 2 decimals); both are counts, so whole numbers.
+    hasDaysInMilk = amount_field(source='days_in_milk', validators=[whole_number])
+    hasLactationNumber = serializers.DecimalField(
+        source='lactation_number', max_digits=10, decimal_places=2, min_value=1, validators=[whole_number])
+    hasControl = serializers.CharField(source='control', max_length=255)
 
-    hasTotalMilkYield = quantity_value_serializer_factory('total_milk_yield_unit', 'total_milk_yield_amount')(source='*', required=True)
-    hasMilkYield = quantity_value_serializer_factory('milk_yield_unit', 'milk_yield_amount')(source='*', required=True)
-    hasRCS = quantity_value_serializer_factory('rcs_unit', 'rcs_amount')(source='*', required=True)
-    hasUrea = quantity_value_serializer_factory('urea_unit', 'urea_amount')(source='*', required=True)
-    hasFat = quantity_value_serializer_factory('fat_unit', 'fat_amount')(source='*', required=True)
-    hasProtein = quantity_value_serializer_factory('protein_unit', 'protein_amount')(source='*', required=True)
-    hasDryMatter = quantity_value_serializer_factory('dry_matter_unit', 'dry_matter_amount')(source='*', required=True)
+    hasTotalMilkYield = quantity_value_serializer_factory('total_milk_yield_unit', 'total_milk_yield_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasMilkYield = quantity_value_serializer_factory('milk_yield_unit', 'milk_yield_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasRCS = quantity_value_serializer_factory('rcs_unit', 'rcs_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasUrea = quantity_value_serializer_factory('urea_unit', 'urea_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasFat = quantity_value_serializer_factory('fat_unit', 'fat_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasProtein = quantity_value_serializer_factory('protein_unit', 'protein_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasDryMatter = quantity_value_serializer_factory('dry_matter_unit', 'dry_matter_amount', numeric=True, unit_nullable=False)(source='*', required=True)
 
     class Meta:
         model = AnimalLactatingActivity
@@ -840,7 +856,8 @@ class CropHarvestActivitySerializer(FarmCalendarActivitySerializer):
         source='crop'
     )
 
-    productionAmount = quantity_value_serializer_factory('production_amount_unit', 'production_amount')(source='*')
+    productionAmount = quantity_value_serializer_factory(
+        'production_amount_unit', 'production_amount', numeric=True, unit_nullable=False)(source='*')
 
     hasArea = serializers.DecimalField(
         source='area',
