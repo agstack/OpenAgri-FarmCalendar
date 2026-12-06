@@ -77,3 +77,8 @@ class Command(BaseCommand):
         else:
             self.stdout.write(self.style.SUCCESS('Initial data already exists.'))
             logger.info('Initial data already exists.')
+
+        # The fertiliser and pesticide catalogue, once, into empty tables.
+        self.stdout.write(self.style.SUCCESS('Checking the product catalogue...'))
+        logger.info('Checking the product catalogue...')
+        call_command('load_catalogue')

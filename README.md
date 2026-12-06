@@ -43,7 +43,7 @@ $ docker compose up -d
 ```
 
 This starts a PostgreSQL container (`db`) and the Farm Calendar container (`service`), which uses the image `ghcr.io/${DOCKER_REGISTRY}/openagri-farmcalendar:${TAG}` (with the `.env.sample` values: `ghcr.io/openagri-eu/openagri-farmcalendar:latest`). To build the image from your local copy of the code instead, add `--build` to the command above.
-At every start the service regenerates `schema.yml`, registers its endpoints in the Gatekeeper (if configured) and runs `initial_setup` (database migrations, static files and the built-in activity types).
+At every start the service regenerates `schema.yml`, registers its endpoints in the Gatekeeper (if configured) and runs `initial_setup` (database migrations, static files, the built-in activity types, and the fertiliser and pesticide catalogue: 57,587 products from the Italian national registers in `farm_management/data/`, loaded once into empty tables by `python3 manage.py load_catalogue`).
 
 ## Stopping/Restarting
 
