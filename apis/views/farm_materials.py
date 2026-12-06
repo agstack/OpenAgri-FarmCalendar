@@ -24,7 +24,7 @@ class FertilizerViewSet(viewsets.ModelViewSet):
 
     Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
     """
-    queryset = Fertilizer.objects.all().order_by('-created_at')
+    queryset = Fertilizer.objects.all().order_by('name')   # a catalogue reads alphabetically
     serializer_class = FertilizerSerializer
     permission_classes = [permissions.IsAuthenticated]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
@@ -40,7 +40,7 @@ class PesticideViewSet(viewsets.ModelViewSet):
 
     Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
     """
-    queryset = Pesticide.objects.all().order_by('-created_at')
+    queryset = Pesticide.objects.all().order_by('name')
     serializer_class = PesticideSerializer
     permission_classes = [permissions.IsAuthenticated]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
