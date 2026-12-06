@@ -56,8 +56,8 @@ class GenericFarmAssetSerializer(BaseFarmAssetSerializer):
 
 
 class CropSpeciesSerializerField(serializers.Serializer):
-    name = serializers.CharField(source='species')
-    variety = serializers.CharField()
+    name = serializers.CharField(source='species', max_length=255)
+    variety = serializers.CharField(max_length=255)
 
     def to_representation(self, instance):
         variety = (getattr(instance, 'variety', '') or '')
@@ -99,7 +99,7 @@ class FarmCropSerializer(BaseFarmAssetSerializer):
 
 
 class FarmAnimalGroupSerializerField(serializers.Serializer):
-    hasName = serializers.CharField(source='animal_group', required=False)
+    hasName = serializers.CharField(source='animal_group', required=False, max_length=255)
 
     def to_representation(self, instance):
         uuid_orig_str = getattr(instance, 'animal_group', '')

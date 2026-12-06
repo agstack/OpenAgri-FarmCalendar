@@ -49,9 +49,19 @@ class URNCharField(serializers.CharField):
                 ))
             urn_data = data["@id"]
 
+        if not isinstance(urn_data, str):
+            raise serializers.ValidationError("The '@id' must be text.")
 
-        # Extract the ID from the URN
-        raw_id = urn_data.split(':')[-1]
+        # Take the ID after this field's own prefix, so an ID with a colon isn't cut short.
+        prefix = f'{self.urn_prefix}:'
+        if urn_data.startswith(prefix):
+            raw_id = urn_data[len(prefix):]
+        elif urn_data.startswith('urn:'):
+            raw_id = urn_data.split(':')[-1]
+        else:
+            raw_id = urn_data
+        if ':' in raw_id:
+            raise serializers.ValidationError("The ID can't contain a colon (:).")
 
         # Ensure the ID is valid (UUID or integer depending on the target field)
         # try:
@@ -112,6 +122,8 @@ class URNRelatedField(PrimaryKeyRelatedField):
                     ))
             urn_data = data["@id"]
 
+        if not isinstance(urn_data, str):
+            raise serializers.ValidationError("Invalid ID in URN.")
 
         # Extract the ID from the URN
         raw_id = urn_data.split(':')[-1]
