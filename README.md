@@ -23,7 +23,14 @@ The details for the configuration variables that are not self-explanatory are:
 * **GATEKEEPER_LOGIN_URL**: This should be set to the OpenAgri Gatekeeper login endpoint if you wish to use this as the authentication method. Alternativelly, not setting this variable will fall-back to a local session based user authentication on this FarmCalendar service.
 * **JWT_SIGNING_KEY**: If using the Gatekeeper for authentication, this should be set to the JWT signing key used by the Gatekeeper.
 * **JWT_COOKIE_NAME**: Name of the auth cookie that will carry the JWT token (when using the Web User Interface). Eg: OpenAgriAuth. For the REST API endpoints, the JWT token is expected to be passed in the request header instead.
-* **AUTO_CREATE_AUTH_USER**: True or False, if the FarmCalendar service should automatically create a user if it receives a request with an authenticated user token that does not exist in its local database. If set to false, it will not authenticate the non-existing local using, if its set to true (default) it will create the user and successfully authenticate it.
+* **AUTO_CREATE_AUTH_USER**: True or False, if the FarmCalendar service should automatically create a user if it receives a request with an authenticated user token that does not exist in its local database. If set to false, it will not authenticate the non-existing local user, if its set to true (default) it will create the user and successfully authenticate it.
+* **GATEKEEPER_API_LOGIN_URL**, **GATEKEEPER_ENDPOINT_REG_URL**, **FARMCALENDAR_GATEKEEPER_USER** and **FARMCALENDAR_GATEKEEPER_PASSWORD**: Required when `GATEKEEPER_LOGIN_URL` is set. At every start the service logs into the Gatekeeper with this user and registers its API endpoints there, under the name `INTERNAL_SERVICE_NAME` (default `farmcalendar`) and the base URL `INTERNAL_SERVICE_URL` (default `http://<INTERNAL_SERVICE_NAME>:<APP_PORT>/`). If the login or a registration fails, the service does not start.
+* **GATEKEEPER_LOGOUT_API_URL**: Optional. Gatekeeper API that is called when a user logs out of the Web UI.
+* **EXTRA_ALLOWED_HOSTS**: Comma-separated host names, besides `localhost`, `127.0.0.1` and `[::1]`, under which the service may be reached (e.g. its container name or public domain). `CSRF_TRUSTED_ORIGINS` defaults to the `http://` and `https://` origins of these hosts.
+* **REPORTING_API_ROOT** and **DISABLE_REPORTING**: The reports in the Web UI are produced by the OpenAgri Reporting service at `REPORTING_API_ROOT` (default `http://localhost:8011/api/v1/`). Set `DISABLE_REPORTING=True` to turn the reports off.
+* **AGSTACK_ASSET_REGISTY_API_URL**, **AGSTACK_USER** and **AGSTACK_PASS**: Optional. When the URL is set, parcel boundaries are registered in the AgStack asset registry, with this user, to obtain their geo IDs; if that fails, a geo ID derived from the geometry is used instead (unless `AGSTACK_AUTO_FALLBACK=False`). Without the URL, the geo ID is always derived from the geometry.
+
+Note that the provided `docker-compose.yml` passes only the database settings, `DJANGO_SECRET_KEY`, `LOGGING_LEVEL`, `GATEKEEPER_LOGIN_URL`, `JWT_SIGNING_KEY` and `JWT_COOKIE_NAME` to the service container, and the `.env` file itself is not copied into the image. Add any other variable you use (for example the Gatekeeper ones above, `AUTO_CREATE_AUTH_USER` or `EXTRA_ALLOWED_HOSTS`) to the `environment` section of `service` in `docker-compose.yml`; otherwise its default is used, and with `GATEKEEPER_LOGIN_URL` set the service will not start without the other Gatekeeper variables. Inside the container the service listens on port 8002 unless `APP_PORT` is passed as well.
 
 ## Running
 There is already a simple and ready to use `docker-compose.yml` file for your convinience. Nonetheless, you should be able to use the existing file as a base, and adapt it to your own deployment setup.
@@ -32,6 +39,9 @@ To run the service, execute the following command:
 ```
 $ docker compose up -d
 ```
+
+This starts a PostgreSQL container (`db`) and the Farm Calendar container (`service`), which uses the image `ghcr.io/${DOCKER_REGISTRY}/openagri-farmcalendar:${TAG}` (with the `.env.sample` values: `ghcr.io/openagri-eu/openagri-farmcalendar:latest`). To build the image from your local copy of the code instead, add `--build` to the command above.
+At every start the service regenerates `schema.yml`, registers its endpoints in the Gatekeeper (if configured) and runs `initial_setup` (database migrations, static files and the built-in activity types).
 
 ## Stopping/Restarting
 
@@ -57,12 +67,12 @@ If you are not using the OpenAgri Gatekeeper service to provide authentication a
 
 In this case, you need to first run the following for initial setup:
 ```
-$ docker compose run --rm web python3 manage.py initial_setup
+$ docker compose run --rm service python3 manage.py initial_setup
 ```
 
 And then you can create your admin user by running:
 ```
-$ docker compose run --rm web python3 manage.py createsuperuser
+$ docker compose run --rm service python3 manage.py createsuperuser
 ```
 this will present you with inputs that will guide your creation of your admin user.
 
@@ -75,9 +85,19 @@ Meanwhile, the REST API root is available at: [http://localhost:8002/api/v1/](ht
 
 Both the Web UI and REST API are only available after login in in the OpenAgri Gatekeeper, or if no Gatekeeper is bying used, then username and password of the local admin user sould be used.
 
+## Running Tests
+The tests use Django's test runner against PostgreSQL. Django creates and removes a separate test database, so the database user must be allowed to create databases (the user of the provided `db` container is). With the provided compose setup, run:
+```
+$ docker compose run --rm service python3 manage.py test
+```
+`run_tests.sh` runs the same `manage.py test` command in a local Python environment.
+
 # API Docs
 ## Overview
 An overview of the endpoints provided by the FarmCalendar API can be seen at the [API.md](/API.md) file.
+`API.md` is produced from `schema.yml` by `python3 manage.py api_doc_output` and does not yet list the newer endpoints (for example `Alerts`, `AnimalActivities`, `CropPlantingActivities`, `CropHarvestActivities`, `StartCultivationActivities` and `EndCultivationActivities`). A running service serves its current API specification at `/api/v1/schema/`, with a Swagger UI at [http://localhost:8002/api/v1/schema/swagger-ui/](http://localhost:8002/api/v1/schema/swagger-ui/) and ReDoc at `/api/v1/schema/redoc/`.
+
+The `Fertilizers` and `Pesticides` catalogue endpoints accept the optional query parameters `search` (matched against name, active substance, target and description), `page` and `page_size` (default 50, at most 500). Without `page` or `page_size` they return the full list.
 ## Swagger Live Docs
 Use the [Online Swagger Editor](https://editor-next.swagger.io/?url=https://raw.githubusercontent.com/agstack/OpenAgri-FarmCalendar/refs/heads/main/schema.yml) to visualise the current API specification and documentation.
 
