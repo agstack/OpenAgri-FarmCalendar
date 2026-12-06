@@ -1,5 +1,6 @@
 import uuid
 import datetime
+from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
@@ -99,9 +100,34 @@ class FarmCalendarActivity(models.Model):
     def __str__(self):
         return f"{self.title} ({self.start_datetime.strftime('%Y-%m-%d %H:%M')})"
 
+    @classmethod
+    def built_in_activity_type(cls):
+        """
+        The type of a built-in activity (one with ACTIVITY_NAME). It is found by the fixed ID it has on
+        every installation (settings.DEFAULT_CALENDAR_ACTIVITY_TYPES, made by the initial_setup command),
+        not by its name, so that someone can rename it without the next activity making a second
+        type with the old name.
+        """
+        defaults = next((values for values in settings.DEFAULT_CALENDAR_ACTIVITY_TYPES.values()
+                         if values['name'] == cls.ACTIVITY_NAME), None)
+        if defaults is None:
+            return FarmCalendarActivityType.objects.get_or_create(name=cls.ACTIVITY_NAME)[0]
+
+        activity_type = FarmCalendarActivityType.objects.filter(pk=defaults['id']).first()
+        if activity_type is None:
+            # Not set up yet (e.g. a new database before initial_setup): a type that already has
+            # the name, or else the built-in type with its fixed ID.
+            activity_type = FarmCalendarActivityType.objects.filter(name=defaults['name']).first()
+        if activity_type is None:
+            fields = ('name', 'description', 'category', 'background_color', 'border_color', 'text_color')
+            activity_type = FarmCalendarActivityType.objects.create(
+                id=defaults['id'], **{field: defaults[field] for field in fields if field in defaults})
+        return activity_type
+
     def save(self, *args, **kwargs):
-        if self.activity_type is None and self.ACTIVITY_NAME is not None:
-            self.activity_type, _ = FarmCalendarActivityType.objects.get_or_create(name=self.ACTIVITY_NAME)
+        # activity_type_id, as reading activity_type before one is set raises an error instead of giving None.
+        if self.activity_type_id is None and self.ACTIVITY_NAME is not None:
+            self.activity_type = self.built_in_activity_type()
 
         if self.title is None or self.title == '':
             self.title = self.activity_type.name
