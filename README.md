@@ -100,7 +100,7 @@ An overview of the endpoints provided by the FarmCalendar API can be seen at the
 
 The `Fertilizers` and `Pesticides` catalogue endpoints accept the optional query parameters `search` (matched against name, active substance, target and description), `page` and `page_size` (default 50, at most 500). Without `page` or `page_size` they return the full list.
 ## Swagger Live Docs
-Use the [Online Swagger Editor](https://editor-next.swagger.io/?url=https://raw.githubusercontent.com/agstack/OpenAgri-FarmCalendar/refs/heads/main/schema.yml) to visualise the current API specification and documentation.
+The Swagger UI of a running service (above) always shows the current API specification.
 
 
 
