@@ -6215,7 +6215,10 @@ paths:
   /api/v1/Fertilizers/:
     get:
       operationId: api_v1_Fertilizers_list
-      description: API endpoint that allows Fertilizer to be viewed or edited.
+      description: |-
+        API endpoint that allows Fertilizer to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -6226,6 +6229,24 @@ paths:
           - jsonld
       - in: query
         name: name
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
         schema:
           type: string
       - in: query
@@ -6249,18 +6270,17 @@ paths:
           content:
             application/ld+json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Fertilizer'
+                $ref: '#/components/schemas/PaginatedFertilizerList'
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Fertilizer'
+                $ref: '#/components/schemas/PaginatedFertilizerList'
           description: ''
     post:
       operationId: api_v1_Fertilizers_create
-      description: API endpoint that allows Fertilizer to be viewed or edited.
+      description: |-
+        API endpoint that allows Fertilizer to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -6298,7 +6318,10 @@ paths:
   /api/v1/Fertilizers/{id}/:
     get:
       operationId: api_v1_Fertilizers_retrieve
-      description: API endpoint that allows Fertilizer to be viewed or edited.
+      description: |-
+        API endpoint that allows Fertilizer to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -6330,7 +6353,10 @@ paths:
           description: ''
     put:
       operationId: api_v1_Fertilizers_update
-      description: API endpoint that allows Fertilizer to be viewed or edited.
+      description: |-
+        API endpoint that allows Fertilizer to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -6374,7 +6400,10 @@ paths:
           description: ''
     patch:
       operationId: api_v1_Fertilizers_partial_update
-      description: API endpoint that allows Fertilizer to be viewed or edited.
+      description: |-
+        API endpoint that allows Fertilizer to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -6417,7 +6446,10 @@ paths:
           description: ''
     delete:
       operationId: api_v1_Fertilizers_destroy
-      description: API endpoint that allows Fertilizer to be viewed or edited.
+      description: |-
+        API endpoint that allows Fertilizer to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -7152,7 +7184,10 @@ paths:
   /api/v1/Pesticides/:
     get:
       operationId: api_v1_Pesticides_list
-      description: API endpoint that allows Pesticide to be viewed or edited.
+      description: |-
+        API endpoint that allows Pesticide to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -7163,6 +7198,24 @@ paths:
           - jsonld
       - in: query
         name: name
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
         schema:
           type: string
       - in: query
@@ -7186,18 +7239,17 @@ paths:
           content:
             application/ld+json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Pesticide'
+                $ref: '#/components/schemas/PaginatedPesticideList'
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Pesticide'
+                $ref: '#/components/schemas/PaginatedPesticideList'
           description: ''
     post:
       operationId: api_v1_Pesticides_create
-      description: API endpoint that allows Pesticide to be viewed or edited.
+      description: |-
+        API endpoint that allows Pesticide to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -7235,7 +7287,10 @@ paths:
   /api/v1/Pesticides/{id}/:
     get:
       operationId: api_v1_Pesticides_retrieve
-      description: API endpoint that allows Pesticide to be viewed or edited.
+      description: |-
+        API endpoint that allows Pesticide to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -7267,7 +7322,10 @@ paths:
           description: ''
     put:
       operationId: api_v1_Pesticides_update
-      description: API endpoint that allows Pesticide to be viewed or edited.
+      description: |-
+        API endpoint that allows Pesticide to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -7311,7 +7369,10 @@ paths:
           description: ''
     patch:
       operationId: api_v1_Pesticides_partial_update
-      description: API endpoint that allows Pesticide to be viewed or edited.
+      description: |-
+        API endpoint that allows Pesticide to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -7354,7 +7415,10 @@ paths:
           description: ''
     delete:
       operationId: api_v1_Pesticides_destroy
-      description: API endpoint that allows Pesticide to be viewed or edited.
+      description: |-
+        API endpoint that allows Pesticide to be viewed or edited.
+
+        Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
       parameters:
       - in: query
         name: format
@@ -8554,6 +8618,7 @@ components:
           readOnly: true
         typeName:
           type: string
+          maxLength: 100
         quantityValue:
           $ref: '#/components/schemas/AppliedAmmountField'
       required:
@@ -8614,23 +8679,28 @@ components:
       properties:
         adminUnitL1:
           type: string
+          nullable: true
+          maxLength: 255
         adminUnitL2:
           type: string
+          nullable: true
+          maxLength: 255
         addressArea:
           type: string
+          nullable: true
+          maxLength: 255
         municipality:
           type: string
+          nullable: true
+          maxLength: 255
         community:
           type: string
+          nullable: true
+          maxLength: 255
         locatorName:
           type: string
-      required:
-      - addressArea
-      - adminUnitL1
-      - adminUnitL2
-      - community
-      - locatorName
-      - municipality
+          nullable: true
+          maxLength: 255
     AgriculturalMachine:
       type: object
       properties:
@@ -8650,6 +8720,7 @@ components:
         purchase_date:
           type: string
           format: date
+          nullable: true
         manufacturer:
           type: string
           maxLength: 255
@@ -8684,11 +8755,7 @@ components:
       - hasAgriParcel
       - id
       - invalidatedAtTime
-      - manufacturer
-      - model
       - name
-      - purchase_date
-      - seria_number
     Alert:
       type: object
       properties:
@@ -8842,10 +8909,15 @@ components:
           readOnly: true
         hasDaysInMilk:
           type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         hasLactationNumber:
           type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         hasControl:
           type: string
+          maxLength: 255
         hasTotalMilkYield:
           $ref: '#/components/schemas/GenericQuantityValueField'
         hasMilkYield:
@@ -8882,10 +8954,11 @@ components:
       properties:
         unit:
           type: string
+          maxLength: 255
         numericValue:
           type: string
           format: decimal
-          pattern: ^-?\d{0,15}(?:\.\d{0,2})?$
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
       - numericValue
       - unit
@@ -8948,6 +9021,7 @@ components:
           nullable: true
         isOperatedOn:
           type: string
+          maxLength: 355
         hasNestedOperation:
           type: array
           items:
@@ -9021,11 +9095,12 @@ components:
       properties:
         firstname:
           type: string
+          nullable: true
+          maxLength: 255
         lastname:
           type: string
-      required:
-      - firstname
-      - lastname
+          nullable: true
+          maxLength: 255
     CropGrowthStageObservation:
       type: object
       properties:
@@ -9064,6 +9139,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -9248,8 +9324,10 @@ components:
       properties:
         name:
           type: string
+          maxLength: 255
         variety:
           type: string
+          maxLength: 255
       required:
       - name
       - variety
@@ -9291,6 +9369,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -9341,6 +9420,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -9430,14 +9510,22 @@ components:
           readOnly: true
         name:
           type: string
+          maxLength: 255
         description:
           type: string
+          nullable: true
         administrator:
           type: string
+          nullable: true
+          maxLength: 255
         telephone:
           type: string
+          nullable: true
+          maxLength: 20
         vatID:
           type: string
+          nullable: true
+          maxLength: 50
         hasAgriParcel:
           type: array
           items:
@@ -9449,17 +9537,11 @@ components:
         address:
           $ref: '#/components/schemas/AddressField'
       required:
-      - address
-      - administrator
-      - contactPerson
       - created_at
-      - description
       - hasAgriParcel
       - id
       - name
-      - telephone
       - updated_at
-      - vatID
     FarmAnimal:
       type: object
       properties:
@@ -9469,6 +9551,7 @@ components:
           readOnly: true
         nationalID:
           type: string
+          nullable: true
         name:
           type: string
           nullable: true
@@ -9497,7 +9580,9 @@ components:
           type: string
           format: date-time
         isMemberOfAnimalGroup:
-          $ref: '#/components/schemas/FarmAnimalGroupSerializerField'
+          allOf:
+          - $ref: '#/components/schemas/FarmAnimalGroupSerializerField'
+          nullable: true
         status:
           allOf:
           - $ref: '#/components/schemas/StatusEnum'
@@ -9528,6 +9613,8 @@ components:
       properties:
         hasName:
           type: string
+          nullable: true
+          maxLength: 255
     FarmCalendarActivity:
       type: object
       properties:
@@ -9707,9 +9794,11 @@ components:
         validFrom:
           type: string
           format: date-time
+          nullable: true
         validTo:
           type: string
           format: date-time
+          nullable: true
         area:
           type: string
           format: decimal
@@ -9721,12 +9810,15 @@ components:
           nullable: true
         category:
           type: string
+          maxLength: 50
         inRegion:
           type: string
           nullable: true
+          maxLength: 255
         hasToponym:
           type: string
           nullable: true
+          maxLength: 255
         isNitroArea:
           type: boolean
         isNatura2000Area:
@@ -9766,10 +9858,8 @@ components:
       - hasAgriCrop
       - hasGeometry
       - hasIrrigationFlow
-      - hasToponym
       - id
       - identifier
-      - inRegion
       - isCultivatedInLevels
       - isGroundSlope
       - isIrrigated
@@ -9778,8 +9868,6 @@ components:
       - isPdopgArea
       - location
       - updated_at
-      - validFrom
-      - validTo
     FertilizationOperation:
       type: object
       properties:
@@ -9816,6 +9904,7 @@ components:
         hasApplicationMethod:
           type: string
           nullable: true
+          maxLength: 255
         usesFertilizer:
           type: string
           format: uuid
@@ -9845,6 +9934,7 @@ components:
           readOnly: true
         hasCommercialName:
           type: string
+          maxLength: 100
         description:
           type: string
           nullable: true
@@ -9854,12 +9944,16 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         isPricePer:
           type: string
+          maxLength: 255
         hasActiveSubstance:
           type: string
+          maxLength: 255
         isTargetedTowards:
           type: string
+          maxLength: 255
         hasNutrientConcentration:
           type: string
+          maxLength: 64
         status:
           allOf:
           - $ref: '#/components/schemas/StatusEnum'
@@ -9933,9 +10027,11 @@ components:
       properties:
         unit:
           type: string
-          nullable: true
+          maxLength: 255
         hasValue:
           type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
       - hasValue
     GeometrySerializerField:
@@ -10068,6 +10164,7 @@ components:
         name:
           type: string
           nullable: true
+          maxLength: 255
       required:
       - name
     Observation:
@@ -10105,6 +10202,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -10129,6 +10227,52 @@ components:
       required:
       - hasValue
       - unit
+    PaginatedFertilizerList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Fertilizer'
+    PaginatedPesticideList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pesticide'
     PatchedAddRawMaterialOperation:
       type: object
       properties:
@@ -10190,6 +10334,7 @@ components:
         purchase_date:
           type: string
           format: date
+          nullable: true
         manufacturer:
           type: string
           maxLength: 255
@@ -10357,10 +10502,15 @@ components:
           readOnly: true
         hasDaysInMilk:
           type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         hasLactationNumber:
           type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         hasControl:
           type: string
+          maxLength: 255
         hasTotalMilkYield:
           $ref: '#/components/schemas/GenericQuantityValueField'
         hasMilkYield:
@@ -10412,6 +10562,7 @@ components:
           nullable: true
         isOperatedOn:
           type: string
+          maxLength: 355
         hasNestedOperation:
           type: array
           items:
@@ -10504,6 +10655,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -10692,6 +10844,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -10735,6 +10888,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -10811,14 +10965,22 @@ components:
           readOnly: true
         name:
           type: string
+          maxLength: 255
         description:
           type: string
+          nullable: true
         administrator:
           type: string
+          nullable: true
+          maxLength: 255
         telephone:
           type: string
+          nullable: true
+          maxLength: 20
         vatID:
           type: string
+          nullable: true
+          maxLength: 50
         hasAgriParcel:
           type: array
           items:
@@ -10838,6 +11000,7 @@ components:
           readOnly: true
         nationalID:
           type: string
+          nullable: true
         name:
           type: string
           nullable: true
@@ -10866,7 +11029,9 @@ components:
           type: string
           format: date-time
         isMemberOfAnimalGroup:
-          $ref: '#/components/schemas/FarmAnimalGroupSerializerField'
+          allOf:
+          - $ref: '#/components/schemas/FarmAnimalGroupSerializerField'
+          nullable: true
         status:
           allOf:
           - $ref: '#/components/schemas/StatusEnum'
@@ -11046,9 +11211,11 @@ components:
         validFrom:
           type: string
           format: date-time
+          nullable: true
         validTo:
           type: string
           format: date-time
+          nullable: true
         area:
           type: string
           format: decimal
@@ -11060,12 +11227,15 @@ components:
           nullable: true
         category:
           type: string
+          maxLength: 50
         inRegion:
           type: string
           nullable: true
+          maxLength: 255
         hasToponym:
           type: string
           nullable: true
+          maxLength: 255
         isNitroArea:
           type: boolean
         isNatura2000Area:
@@ -11134,6 +11304,7 @@ components:
         hasApplicationMethod:
           type: string
           nullable: true
+          maxLength: 255
         usesFertilizer:
           type: string
           format: uuid
@@ -11154,6 +11325,7 @@ components:
           readOnly: true
         hasCommercialName:
           type: string
+          maxLength: 100
         description:
           type: string
           nullable: true
@@ -11163,12 +11335,16 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         isPricePer:
           type: string
+          maxLength: 255
         hasActiveSubstance:
           type: string
+          maxLength: 255
         isTargetedTowards:
           type: string
+          maxLength: 255
         hasNutrientConcentration:
           type: string
+          maxLength: 64
         status:
           allOf:
           - $ref: '#/components/schemas/StatusEnum'
@@ -11296,6 +11472,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -11309,6 +11486,7 @@ components:
           readOnly: true
         hasCommercialName:
           type: string
+          maxLength: 100
         description:
           type: string
           nullable: true
@@ -11318,12 +11496,17 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         isPricePer:
           type: string
+          maxLength: 255
         hasActiveSubstance:
           type: string
+          maxLength: 255
         isTargetedTowards:
           type: string
+          maxLength: 255
         hasPreharvestInterval:
           type: integer
+          maximum: 2147483647
+          minimum: 0
         status:
           allOf:
           - $ref: '#/components/schemas/StatusEnum'
@@ -11380,6 +11563,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -11473,6 +11657,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -11516,6 +11701,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -11529,6 +11715,7 @@ components:
           readOnly: true
         hasCommercialName:
           type: string
+          maxLength: 100
         description:
           type: string
           nullable: true
@@ -11538,12 +11725,17 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         isPricePer:
           type: string
+          maxLength: 255
         hasActiveSubstance:
           type: string
+          maxLength: 255
         isTargetedTowards:
           type: string
+          maxLength: 255
         hasPreharvestInterval:
           type: integer
+          maximum: 2147483647
+          minimum: 0
         status:
           allOf:
           - $ref: '#/components/schemas/StatusEnum'
@@ -11635,6 +11827,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -11766,6 +11959,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
@@ -11816,6 +12010,7 @@ components:
           $ref: '#/components/schemas/GenericQuantityValueField'
         observedProperty:
           type: string
+          maxLength: 255
         isPartOfActivity:
           type: string
           format: uuid
