@@ -12,30 +12,37 @@ def snake_to_camel_lower(snake_str):
     components = snake_str.split('_')
     return components[0] + ''.join(x.capitalize() for x in components[1:])
 
+def optional_text(max_length=None, **kwargs):
+    """A farm detail that may be left out or empty: many farms have no VAT ID, administrator or full address."""
+    return serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=max_length, **kwargs)
+
+
 class ContactPersonField(serializers.Serializer):
-    firstname = serializers.CharField(source='contact_person_firstname')
-    lastname = serializers.CharField(source='contact_person_lastname')
+    firstname = optional_text(255, source='contact_person_firstname')
+    lastname = optional_text(255, source='contact_person_lastname')
 
     def to_representation(self, instance):
-        # Construct the @id for the contact person
-        if instance.contact_person_firstname is None or instance.contact_person_lastname is None:
+        # Shown when either name is known; the @id is derived from the names, as before.
+        firstname = instance.contact_person_firstname or ''
+        lastname = instance.contact_person_lastname or ''
+        if not (firstname or lastname):
             return {}
-        contact_person_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, instance.contact_person_firstname + instance.contact_person_lastname))
+        contact_person_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, firstname + lastname))
         return {
-            'firstname': instance.contact_person_firstname,
-            'lastname': instance.contact_person_lastname,
+            'firstname': firstname,
+            'lastname': lastname,
             '@id': generate_urn('ContactPerson', obj_id=contact_person_id),
             '@type': 'Person'
         }
 
 
 class AddressField(serializers.Serializer):
-    adminUnitL1 = serializers.CharField(source='admin_unit_l1')
-    adminUnitL2 = serializers.CharField(source='admin_unit_l2')
-    addressArea = serializers.CharField(source='address_area')
-    municipality = serializers.CharField()
-    community = serializers.CharField()
-    locatorName = serializers.CharField(source='locator_name')
+    adminUnitL1 = optional_text(255, source='admin_unit_l1')
+    adminUnitL2 = optional_text(255, source='admin_unit_l2')
+    addressArea = optional_text(255, source='address_area')
+    municipality = optional_text(255)
+    community = optional_text(255)
+    locatorName = optional_text(255, source='locator_name')
 
     def _get_none_attr_as_empty_str(self, instance, attr):
         val = getattr(instance, attr)
@@ -65,14 +72,15 @@ class AddressField(serializers.Serializer):
         }
 
 class FarmSerializer(serializers.ModelSerializer):
-    contactPerson = ContactPersonField(source='*')
-    address = AddressField(source='*')
+    # Only the name is required; the other details are optional (limits follow the Farm model).
+    contactPerson = ContactPersonField(source='*', required=False)
+    address = AddressField(source='*', required=False)
 
-    name = serializers.CharField()
-    description = serializers.CharField()
-    administrator = serializers.CharField()
-    telephone = serializers.CharField()
-    vatID = serializers.CharField(source='vat_id')
+    name = serializers.CharField(max_length=255)
+    description = optional_text()
+    administrator = optional_text(255)
+    telephone = optional_text(20)
+    vatID = optional_text(50, source='vat_id')
     hasAgriParcel = URNRelatedField(source='farm_parcels', class_names=["Parcel"], many=True, read_only=True)
 
 
