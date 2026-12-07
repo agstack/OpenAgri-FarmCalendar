@@ -8409,12 +8409,12 @@ paths:
   /api/v1/bulk/animal-lactating-activities/:
     post:
       operationId: api_v1_bulk_animal_lactating_activities_create
-      description: "\n        Create multiple animals and their lactating activities\
-        \ in a single request.\n\n        Each item in the list should contain:\n\
-        \        - `animal`: Animal data (same as FarmAnimals endpoint)\n        -\
-        \ `activities`: List of lactating activities (same as AnimalLactatingActivities\
-        \ endpoint)\n\n        The entire operation is atomic - if any animal or activity\
-        \ fails validation,\n        nothing will be saved.\n        "
+      description: "\n        Create multiple animals and their lactating activities
+        in a single request.\n\n        Each item in the list should contain:\n        -
+        `animal`: Animal data (same as FarmAnimals endpoint)\n        - `activities`:
+        List of lactating activities (same as AnimalLactatingActivities endpoint)\n\n
+        \       The entire operation is atomic - if any animal or activity fails validation,\n
+        \       nothing will be saved.\n        "
       parameters:
       - in: query
         name: format
