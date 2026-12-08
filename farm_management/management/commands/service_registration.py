@@ -74,7 +74,8 @@ class Command(BaseCommand):
                 logger.error(f'Failed to register endpoint: {endpoint}')
                 failed_endpoints_reg[endpoint] = endpoint_data
         if len(failed_endpoints_reg) > 0:
-            raise CommandError(f'Failed to register {len(failed_endpoints_reg.keys())} endpoints: {list(failed_endpoints_reg.keys())}')
+            raise CommandError(f'Failed to register {len(failed_endpoints_reg.keys())} endpoints: '
+                               f'{list(failed_endpoints_reg.keys())}')
 
 
     def extract_params(self, method_data):

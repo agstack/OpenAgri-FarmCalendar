@@ -24,11 +24,13 @@ class Command(BaseCommand):
 
     Catalogue entries are told apart from products users add by their "n/d" price unit and target.
     """
-    help = "Load the fertiliser and pesticide catalogue into empty tables (nothing happens when registry entries exist)."
+    help = ("Load the fertiliser and pesticide catalogue into empty tables "
+            "(nothing happens when registry entries exist).")
 
     def add_arguments(self, parser):
         """Adds --force, which loads the catalogue even when catalogue entries exist."""
-        parser.add_argument('--force', action='store_true', help='Load even when registry entries exist (existing ids are kept).')
+        parser.add_argument('--force', action='store_true',
+                            help='Load even when registry entries exist (existing ids are kept).')
 
     def handle(self, *_args, **options):
         """Loads each catalogue file in batches of 2,000 rows, with the cost set to 0.

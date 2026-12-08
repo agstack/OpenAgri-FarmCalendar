@@ -50,7 +50,7 @@ class Command(BaseCommand):
                 self.stdout.write(f'Endpoint operation description: {operation_id_str.capitalize()}.')
 
                 if 'parameters' in method_data:
-                    self.stdout.write(f'\n### Parameters\n\n')
+                    self.stdout.write('\n### Parameters\n\n')
                     for param_data in method_data["parameters"]:
                         param = param_data['name']
                         schema_type = param_data['schema']['type']
@@ -72,15 +72,15 @@ class Command(BaseCommand):
                         self.stdout.write(f' * {param_str} ({schema_type}){required_str}: {param_desc}.')
 
 
-            self.stdout.write(f'\n## Example Response (GET/DELETE)\n\n')
+            self.stdout.write('\n## Example Response (GET/DELETE)\n\n')
             self.stdout.write((
-                f'```json\n'
-                f'\n```'
+                '```json\n'
+                '\n```'
             ))
-            self.stdout.write(f'\n## Example Request/Response (POST/PUT/PATCH)\n\n')
+            self.stdout.write('\n## Example Request/Response (POST/PUT/PATCH)\n\n')
             self.stdout.write((
-                f'```json\n'
-                f'\n```'
+                '```json\n'
+                '\n```'
             ))
 
 

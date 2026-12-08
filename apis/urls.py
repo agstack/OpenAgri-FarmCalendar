@@ -82,10 +82,13 @@ router.register(r'EndCultivationActivities', EndCultivationActivityViewSet)
 
 
 compost_operations_router = routers.NestedSimpleRouter(router, r'CompostOperations', lookup='compost_operation')
-compost_operations_router.register(r'AddRawMaterialOperations', AddRawMaterialOperationViewSet, basename=f'compost-operation-addrawmaterialoperation')
-compost_operations_router.register(r'IrrigationOperations', IrrigationOperationViewSet, basename=f'compost-operation-irrigationoperation')
-compost_operations_router.register(r'Observations', ObservationViewSet, basename=f'compost-operation-observation')
-compost_operations_router.register(r'CompostTurningOperations', CompostTurningOperationViewSet, basename=f'compost-turning-operation-observation')
+compost_operations_router.register(r'AddRawMaterialOperations', AddRawMaterialOperationViewSet,
+                                   basename='compost-operation-addrawmaterialoperation')
+compost_operations_router.register(r'IrrigationOperations', IrrigationOperationViewSet,
+                                   basename='compost-operation-irrigationoperation')
+compost_operations_router.register(r'Observations', ObservationViewSet, basename='compost-operation-observation')
+compost_operations_router.register(r'CompostTurningOperations', CompostTurningOperationViewSet,
+                                   basename='compost-turning-operation-observation')
 
 
 
@@ -95,7 +98,8 @@ urlpatterns = [
     path('api/<str:version>/', include([
         path('', include(router.urls)),  # Register versioned API routes
         path('', include(compost_operations_router.urls)),  # Register versioned API routes
-        path('bulk/animal-lactating-activities/', BulkAnimalLactatingActivitiesView.as_view(), name='bulk-animal-lactating-activities'),
+        path('bulk/animal-lactating-activities/', BulkAnimalLactatingActivitiesView.as_view(),
+             name='bulk-animal-lactating-activities'),
         path('schema/', SpectacularAPIView.as_view(), name='schema'),  # Schema generation
         path('schema/swagger-ui/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),  # Swagger UI
         path('schema/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),  # ReDoc

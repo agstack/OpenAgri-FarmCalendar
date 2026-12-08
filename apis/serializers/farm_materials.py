@@ -61,7 +61,8 @@ class FertilizerSerializer(BaseTreatmentMaterialsSerializer):
         """Refuses a new or changed concentration not in N-P-K form, e.g. 15-2-15 or 15-2-15 + 10 SO3."""
         # Checked on create and when changed, so a fertiliser saved earlier in another form
         # (older versions stored a single number, e.g. "20.00") can still be edited.
-        if (self.instance is None or value != self.instance.nutrient_concentration) and not NPK_PATTERN.fullmatch(value):
+        if ((self.instance is None or value != self.instance.nutrient_concentration)
+                and not NPK_PATTERN.fullmatch(value)):
             raise serializers.ValidationError(NPK_PROBLEM)
         return value
 

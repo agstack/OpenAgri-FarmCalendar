@@ -5,7 +5,6 @@ from uuid import UUID
 from django.db.models.fields.related import ForeignKey, OneToOneField, ManyToManyField
 
 from rest_framework.relations import PrimaryKeyRelatedField, PKOnlyObject
-from rest_framework.relations import PrimaryKeyRelatedField, PKOnlyObject
 from rest_framework import serializers
 
 from ..schemas import OCSM_SCHEMA, generate_urn_prefix

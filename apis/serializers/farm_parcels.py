@@ -185,8 +185,10 @@ class GeometrySerializerField(serializers.Serializer):
 
 class LocationSerializerField(serializers.Serializer):
     """A parcel's location as a nested `Point` with `lat` and `long`, each checked against its range."""
-    lat = serializers.DecimalField(source='latitude', max_digits=17, decimal_places=14, min_value=Decimal(-90), max_value=Decimal(90))
-    long = serializers.DecimalField(source='longitude', max_digits=17, decimal_places=14, min_value=Decimal(-180), max_value=Decimal(180))
+    lat = serializers.DecimalField(source='latitude', max_digits=17, decimal_places=14,
+                                   min_value=Decimal(-90), max_value=Decimal(90))
+    long = serializers.DecimalField(source='longitude', max_digits=17, decimal_places=14,
+                                    min_value=Decimal(-180), max_value=Decimal(180))
 
     def to_representation(self, instance):
         """Returns the location as a `Point` whose `@id` is the parcel's `geo_id` as stored (not a URN)."""
@@ -213,8 +215,10 @@ class FarmParcelSerializer(serializers.ModelSerializer):
         max_digits=15, decimal_places=2, source='irrigation_flow', allow_null=True, min_value=Decimal(0)
     )
     category = serializers.CharField(source='parcel_type', max_length=50)
-    inRegion = serializers.CharField(source='in_region', required=False, allow_null=True, allow_blank=True, max_length=255)
-    hasToponym = serializers.CharField(source='has_toponym', required=False, allow_null=True, allow_blank=True, max_length=255)
+    inRegion = serializers.CharField(source='in_region', required=False, allow_null=True, allow_blank=True,
+                                     max_length=255)
+    hasToponym = serializers.CharField(source='has_toponym', required=False, allow_null=True, allow_blank=True,
+                                       max_length=255)
     isNitroArea = serializers.BooleanField(source='is_nitro_area')
     isNatura2000Area = serializers.BooleanField(source='is_natura2000_area')
     isPdopgArea = serializers.BooleanField(source='is_pdopg_area')

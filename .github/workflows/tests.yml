@@ -1,0 +1,65 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # The same PostgreSQL version as docker-compose.yml. Django creates and removes its own test database.
+    services:
+      postgres:
+        image: postgres:16.3
+        env:
+          POSTGRES_DB: farm_calendar
+          POSTGRES_USER: farm_calendar
+          POSTGRES_PASSWORD: farm_calendar
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U farm_calendar"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    # Values for the tests only: nothing signed with these keys leaves the runner.
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: farm_calendar
+      POSTGRES_USER: farm_calendar
+      POSTGRES_PASSWORD: farm_calendar
+      DJANGO_SECRET_KEY: tests-only-secret-key
+      JWT_SIGNING_KEY: tests-only-signing-key
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          # The same version as the image (Dockerfile).
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt ruff==0.17.6
+
+      - name: Check the code
+        run: ruff check .
+
+      # GateKeeper and the AgStack asset registry are replaced with fakes in the tests, so only PostgreSQL runs.
+      - name: Run the tests
+        run: python manage.py test

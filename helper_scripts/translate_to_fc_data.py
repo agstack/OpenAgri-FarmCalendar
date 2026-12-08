@@ -153,7 +153,8 @@ def save_bulk_data_as_json(bulk_data, json_path):
     with open(json_path, 'w') as f:
         json.dump(bulk_data, f, indent=4)
         print(f'Saved to file: "{json_path}" .')
-        print(f'This data is already in the format necessary for posting in the "/api/v1/bulk/animal-lactating-activities" endpoint of FarmCalendar.')
+        print('This data is already in the format necessary for posting in the '
+              '"/api/v1/bulk/animal-lactating-activities" endpoint of FarmCalendar.')
 
 if __name__ == "__main__":
     import sys

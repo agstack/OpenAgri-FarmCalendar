@@ -74,7 +74,8 @@ def quantity_value_serializer_factory(unit_field, value_field, numeric=False, un
 
     class GenericQuantityValueFieldSerializer(serializers.Serializer):
         unit = serializers.CharField(source=unit_field, allow_null=unit_nullable, required=False, max_length=255)
-        hasValue = amount_field(source=value_field) if numeric else serializers.CharField(source=value_field, max_length=255)
+        hasValue = (amount_field(source=value_field) if numeric
+                    else serializers.CharField(source=value_field, max_length=255))
 
 
         def to_representation(self, instance):
@@ -143,13 +144,15 @@ class FarmCalendarActivitySerializer(serializers.ModelSerializer):
     Validation refuses an end before the start, and a crop, animal, machine or parent activity that is on a different
     parcel from the activity.
     """
-    activityType = URNRelatedField(class_names=['FarmCalendarActivityType'], source='activity_type', queryset=FarmCalendarActivityType.objects.all())
+    activityType = URNRelatedField(class_names=['FarmCalendarActivityType'], source='activity_type',
+                                   queryset=FarmCalendarActivityType.objects.all())
     hasStartDatetime = serializers.DateTimeField(source='start_datetime')
     hasEndDatetime = serializers.DateTimeField(source='end_datetime', allow_null=True, required=False)
 
     responsibleAgent = serializers.CharField(source='responsible_agent', allow_null=True, required=False)
 
-    usesAgriculturalMachinery = URNRelatedField(class_names=['AgriculturalMachine'], source='agricultural_machinery', many=True, queryset=AgriculturalMachine.objects.all())
+    usesAgriculturalMachinery = URNRelatedField(class_names=['AgriculturalMachine'], source='agricultural_machinery',
+                                                many=True, queryset=AgriculturalMachine.objects.all())
 
     hasAgriParcel = URNRelatedField(
         source='parcel',
@@ -427,7 +430,8 @@ class IrrigationOperationSerializer(GenericOperationSerializer):
     def create(self, validated_data):
         """Creates the operation; under a compost operation's URL it becomes part of that compost operation."""
         if self.context['view'].kwargs.get('compost_operation_pk'):
-            validated_data['parent_activity'] = CompostOperation.objects.get(pk=self.context['view'].kwargs.get('compost_operation_pk'))
+            validated_data['parent_activity'] = CompostOperation.objects.get(
+                pk=self.context['view'].kwargs.get('compost_operation_pk'))
 
         return super().create(validated_data)
 
@@ -520,7 +524,8 @@ class ObservationSerializer(FarmCalendarActivitySerializer):
     def create(self, validated_data):
         """Creates the observation; under a compost operation's URL it becomes part of that compost operation."""
         if self.context['view'].kwargs.get('compost_operation_pk'):
-            validated_data['parent_activity'] = CompostOperation.objects.get(pk=self.context['view'].kwargs.get('compost_operation_pk'))
+            validated_data['parent_activity'] = CompostOperation.objects.get(
+                pk=self.context['view'].kwargs.get('compost_operation_pk'))
 
         return super().create(validated_data)
 
@@ -534,7 +539,8 @@ class AlertSerializer(FarmCalendarActivitySerializer):
     """
     validFrom = serializers.DateTimeField(source='start_datetime')
     validTo = serializers.DateTimeField(source='end_datetime')
-    dateIssued = serializers.DateTimeField(source='parent_activity.start_datetime', allow_null=True, read_only=True, required=False)
+    dateIssued = serializers.DateTimeField(source='parent_activity.start_datetime', allow_null=True, read_only=True,
+                                           required=False)
     isPartOfActivity = None
     relatedObservation = URNRelatedField(
         class_names=['Observation'],
@@ -542,7 +548,8 @@ class AlertSerializer(FarmCalendarActivitySerializer):
         source='parent_activity',
         allow_null=True
     )
-    quantityValue = observation_ref_quantity_value_serializer_factory('value_unit', 'value')(source='parent_activity', required=False)
+    quantityValue = observation_ref_quantity_value_serializer_factory('value_unit', 'value')(
+        source='parent_activity', required=False)
 
     class Meta:
         """The model the serializer is built on and the fields it shows."""
@@ -800,7 +807,8 @@ class AddRawMaterialOperationSerializer(GenericOperationSerializer):
         Under a compost operation's URL the new operation becomes part of that compost operation.
         """
         if self.context['view'].kwargs.get('compost_operation_pk'):
-            validated_data['parent_activity'] = CompostOperation.objects.get(pk=self.context['view'].kwargs.get('compost_operation_pk'))
+            validated_data['parent_activity'] = CompostOperation.objects.get(
+                pk=self.context['view'].kwargs.get('compost_operation_pk'))
 
         compost_data = validated_data.pop('addrawmaterialcompostquantity_set', [])
         operation = super().create(validated_data)
@@ -850,7 +858,8 @@ class CompostTurningOperationSerializer(GenericOperationSerializer):
     def create(self, validated_data):
         """Creates the operation; under a compost operation's URL it becomes part of that compost operation."""
         if self.context['view'].kwargs.get('compost_operation_pk'):
-            validated_data['parent_activity'] = CompostOperation.objects.get(pk=self.context['view'].kwargs.get('compost_operation_pk'))
+            validated_data['parent_activity'] = CompostOperation.objects.get(
+                pk=self.context['view'].kwargs.get('compost_operation_pk'))
 
         return super().create(validated_data)
 
@@ -996,13 +1005,20 @@ class AnimalLactatingActivitySerializer(AnimalActivitySerializer):
         source='lactation_number', max_digits=10, decimal_places=2, min_value=Decimal(1), validators=[whole_number])
     hasControl = serializers.CharField(source='control', max_length=255)
 
-    hasTotalMilkYield = quantity_value_serializer_factory('total_milk_yield_unit', 'total_milk_yield_amount', numeric=True, unit_nullable=False)(source='*', required=True)
-    hasMilkYield = quantity_value_serializer_factory('milk_yield_unit', 'milk_yield_amount', numeric=True, unit_nullable=False)(source='*', required=True)
-    hasRCS = quantity_value_serializer_factory('rcs_unit', 'rcs_amount', numeric=True, unit_nullable=False)(source='*', required=True)
-    hasUrea = quantity_value_serializer_factory('urea_unit', 'urea_amount', numeric=True, unit_nullable=False)(source='*', required=True)
-    hasFat = quantity_value_serializer_factory('fat_unit', 'fat_amount', numeric=True, unit_nullable=False)(source='*', required=True)
-    hasProtein = quantity_value_serializer_factory('protein_unit', 'protein_amount', numeric=True, unit_nullable=False)(source='*', required=True)
-    hasDryMatter = quantity_value_serializer_factory('dry_matter_unit', 'dry_matter_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasTotalMilkYield = quantity_value_serializer_factory('total_milk_yield_unit', 'total_milk_yield_amount',
+                                                          numeric=True, unit_nullable=False)(source='*', required=True)
+    hasMilkYield = quantity_value_serializer_factory(
+        'milk_yield_unit', 'milk_yield_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasRCS = quantity_value_serializer_factory(
+        'rcs_unit', 'rcs_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasUrea = quantity_value_serializer_factory(
+        'urea_unit', 'urea_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasFat = quantity_value_serializer_factory(
+        'fat_unit', 'fat_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasProtein = quantity_value_serializer_factory(
+        'protein_unit', 'protein_amount', numeric=True, unit_nullable=False)(source='*', required=True)
+    hasDryMatter = quantity_value_serializer_factory(
+        'dry_matter_unit', 'dry_matter_amount', numeric=True, unit_nullable=False)(source='*', required=True)
 
     class Meta:
         """The model the serializer is built on and the fields it shows."""

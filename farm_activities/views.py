@@ -40,7 +40,8 @@ class FarmCalendarActivityTypeListView(LoginRequiredMixin, ListView):
 
     def get_asset_base_api_url(self):
         """Returns the URL of the activity type list in the REST API; the table adds an ID to it to delete a type."""
-        asset_base_api_url = reverse_lazy(f'{self.model._meta.model_name}-list', kwargs={'version': settings.SHORT_API_VERSION})
+        asset_base_api_url = reverse_lazy(f'{self.model._meta.model_name}-list',
+                                          kwargs={'version': settings.SHORT_API_VERSION})
         return asset_base_api_url
 
     def pre_serialize_query_set(self):
@@ -140,7 +141,8 @@ class FarmCalendarActivityCreateByTypeView(LoginRequiredMixin, View):
         if GenericActivityForm is None:
             return redirect('pre_register_calendar_activity')
         activity_type_instance = FarmCalendarActivityType.objects.get(name=activity_type)
-        form = GenericActivityForm(initial={'activity_type': activity_type_instance, 'title': activity_type_instance.name})
+        form = GenericActivityForm(
+            initial={'activity_type': activity_type_instance, 'title': activity_type_instance.name})
         return render(request, self.template_name, {'form': form})
 
     def post(self, request, activity_type):
@@ -181,7 +183,8 @@ class FarmCalendarActivityEdit(LoginRequiredMixin, View):
         """Returns the activity, loaded as the model of its type's form, and that form class; 404 if not found."""
         base_object = get_object_or_404(FarmCalendarActivity, pk=pk)
         GenericActivityForm = get_generic_farm_calendar_activity_form(activity_type=base_object.activity_type.name)
-        main_object = get_object_or_404(GenericActivityForm.Meta.model.objects.prefetch_related('activity_type', 'nested_activities'), pk=pk)
+        main_object = get_object_or_404(
+            GenericActivityForm.Meta.model.objects.prefetch_related('activity_type', 'nested_activities'), pk=pk)
         return main_object, GenericActivityForm
 
     def get_asset_delete_api_url(self, model_name, pk):

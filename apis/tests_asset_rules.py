@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from farm_management.models import (
-    AgriculturalMachine, Farm, FarmAnimal, FarmCrop, FarmParcel, Fertilizer,
+    AgriculturalMachine, Farm, FarmAnimal, FarmParcel, Fertilizer,
 )
 
 SQUARE = 'POLYGON ((23.70 37.90, 23.71 37.90, 23.71 37.91, 23.70 37.91, 23.70 37.90))'

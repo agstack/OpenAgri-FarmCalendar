@@ -106,7 +106,8 @@ class FarmCropSerializer(BaseFarmAssetSerializer):
             'kc_init', 'kc_mid', 'kc_end'
         ]
         # Crop coefficients (FAO-56) lie between 0 and 2; each may be left empty.
-        extra_kwargs = {kc: {'min_value': Decimal(0), 'max_value': Decimal(2)} for kc in ('kc_init', 'kc_mid', 'kc_end')}
+        extra_kwargs = {kc: {'min_value': Decimal(0), 'max_value': Decimal(2)}
+                        for kc in ('kc_init', 'kc_mid', 'kc_end')}
 
     def to_representation(self, instance):
         """Adds `@type` `Crop` to the base output (the `@id` URN keeps the model name, FarmCrop)."""
@@ -123,7 +124,8 @@ class FarmCropSerializer(BaseFarmAssetSerializer):
 class FarmAnimalGroupSerializerField(serializers.Serializer):
     """An animal's group as a nested `AnimalGroup` object with the group's name (`hasName`)."""
     # An empty name, or null for the whole group, takes the animal out of its group.
-    hasName = serializers.CharField(source='animal_group', required=False, allow_blank=True, allow_null=True, max_length=255)
+    hasName = serializers.CharField(source='animal_group', required=False, allow_blank=True, allow_null=True,
+                                    max_length=255)
 
     def validate_empty_values(self, data):
         """Accepts null for the whole object as no group, instead of refusing it."""

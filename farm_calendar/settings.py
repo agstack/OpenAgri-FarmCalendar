@@ -56,7 +56,8 @@ def default_crsf_from_allowed_host_format(host_list):
         crsf_host_format.append(f'https://{crsf_host}')
     return ','.join(crsf_host_format)
 
-CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', cast=Csv(), default=default_crsf_from_allowed_host_format(ALLOWED_HOSTS))
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', cast=Csv(),
+                              default=default_crsf_from_allowed_host_format(ALLOWED_HOSTS))
 
 APP_PORT = config('APP_PORT', default='8002')
 
@@ -108,12 +109,18 @@ FARMCALENDAR_GATEKEEPER_PASSWORD = None
 GATEKEEPER_INTERNAL_URL = config('GATEKEEPER_INTERNAL_URL', default='http://gatekeeper:8001/')
 if GATEKEEPER_LOGIN_URL is not None:
     GATEKEEPER_API_LOGIN_URL = config('GATEKEEPER_API_LOGIN_URL', default=f'{GATEKEEPER_INTERNAL_URL}api/login/')
-    GATEKEEPER_ENDPOINT_REG_URL = config('GATEKEEPER_ENDPOINT_REG_URL', default=f'{GATEKEEPER_INTERNAL_URL}api/register_service/')
+    GATEKEEPER_ENDPOINT_REG_URL = config('GATEKEEPER_ENDPOINT_REG_URL',
+                                         default=f'{GATEKEEPER_INTERNAL_URL}api/register_service/')
 
     FARMCALENDAR_GATEKEEPER_USER = config('FARMCALENDAR_GATEKEEPER_USER')
     FARMCALENDAR_GATEKEEPER_PASSWORD = config('FARMCALENDAR_GATEKEEPER_PASSWORD')
 
-none_if_empty_cast = lambda x: None if x == '' else x
+
+def none_if_empty_cast(value):
+    """Reads an empty setting as None."""
+    return None if value == '' else value
+
+
 AGSTACK_ASSET_REGISTY_API_URL = config('AGSTACK_ASSET_REGISTY_API_URL', default=None, cast=none_if_empty_cast)
 
 AGSTACK_USER = None
@@ -126,7 +133,8 @@ if AGSTACK_ASSET_REGISTY_API_URL is not None:
     AGSTACK_PASS = config('AGSTACK_PASS')
 
     AGSTACK_ENDPOINTS = {
-        'register_field_boundary': config('AGSTACK_ENDPOINT_REGISTER_FIELD_BOUNDARY', default='/register-field-boundary'),
+        'register_field_boundary': config('AGSTACK_ENDPOINT_REGISTER_FIELD_BOUNDARY',
+                                          default='/register-field-boundary'),
         'login': config('AGSTACK_ENDPOINT_LOGIN', default='/users/login'),
     }
 
@@ -224,9 +232,9 @@ OCSM_JSONLD_CONTEXT_FILE = config('OCSM_JSONLD_CONTEXT_FILE', default=DEFAULT_OC
 # leave like this for now, it keeps response small and I dont really have
 # full knowledge what I can add/remove from the full context
 OCSM_JSONLD_CONTEXT  = {
-  	"@context": [
-	  	"https://w3id.org/ocsm/main-context.jsonld"
-   	]
+    "@context": [
+        "https://w3id.org/ocsm/main-context.jsonld"
+    ]
 }
 
 SITE_ID = 1

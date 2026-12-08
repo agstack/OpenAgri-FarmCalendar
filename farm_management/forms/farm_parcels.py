@@ -128,7 +128,8 @@ class FarmParcelsForm(forms.ModelForm):
     )
     geo_id = forms.CharField(
         required=False, label="Geographic Data ID",
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Geographic UUID', 'readonly': 'readonly'})
+        widget=forms.TextInput(
+            attrs={'class': 'form-control', 'placeholder': 'Geographic UUID', 'readonly': 'readonly'})
     )
 
     geometry = forms.CharField(

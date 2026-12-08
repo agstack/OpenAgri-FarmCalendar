@@ -203,7 +203,8 @@ class AddRawMaterialOperation(FarmCalendarActivity):
         verbose_name_plural = "Add Raw Material Operations"
 
 
-    compost_materials = models.ManyToManyField('farm_management.CompostMaterial', through='farm_activities.AddRawMaterialCompostQuantity')
+    compost_materials = models.ManyToManyField('farm_management.CompostMaterial',
+                                               through='farm_activities.AddRawMaterialCompostQuantity')
 
     def add_compost_materials(self, items):
         """Adds materials and their quantities to the operation, in the order given.

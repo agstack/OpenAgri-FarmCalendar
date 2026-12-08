@@ -16,7 +16,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from farm_management.models import Farm
 from farm_management.forms import FarmForm
 
-from farm_management.constants import *
+from farm_management.constants import ERROR_PROCESSING
 
 logger = logging.getLogger(__name__)
 

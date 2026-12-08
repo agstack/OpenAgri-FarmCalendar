@@ -22,7 +22,8 @@ def get_generic_farm_calendar_activity_form(activity_type):
         settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['yield_prediction']['name']: YieldPredictionObservationForm,
         settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['disease_detection']['name']: DiseaseDetectionObservationForm,
         settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['vigor_estimation']['name']: VigorEstimationObservationForm,
-        settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['spraying_recommendation']['name']: SprayingRecommendationObservationForm,
+        settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['spraying_recommendation']['name']:
+            SprayingRecommendationObservationForm,
         settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['compost_operation']['name']: CompostOperationForm,
         settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['add_raw_material_operation']['name']: AddRawMaterialOperationForm,
         settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['compost_turning_operation']['name']: CompostTurningOperationForm,

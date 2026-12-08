@@ -86,7 +86,8 @@ class LocationBaseModel(models.Model):
                 if self._check_geometry_is_new(self.geometry):
                     try:
                         agstack_client = AgstackClient()
-                        self.geo_id = f'{settings.AGSTACK_GEOID_PREFIX}{agstack_client.register_field_boundary(self.geometry)}'
+                        self.geo_id = (f'{settings.AGSTACK_GEOID_PREFIX}'
+                                       f'{agstack_client.register_field_boundary(self.geometry)}')
                     except Exception:
                         if not settings.AGSTACK_AUTO_FALLBACK:
                             raise

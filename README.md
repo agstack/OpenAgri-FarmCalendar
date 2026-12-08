@@ -94,6 +94,8 @@ $ docker compose run --rm service python3 manage.py test
 ```
 `run_tests.sh` runs the same `manage.py test` command in a local Python environment.
 
+GitHub runs the tests against PostgreSQL, and the code checks (`ruff check .`, configured in `ruff.toml`), on every push and pull request (`.github/workflows/tests.yml`). [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run both locally.
+
 # API Docs
 ## Overview
 An overview of the endpoints provided by the FarmCalendar API can be seen at the [API.md](/API.md) file.
@@ -104,6 +106,9 @@ The `Fertilizers` and `Pesticides` catalogue endpoints accept the optional query
 The Swagger UI of a running service (above) always shows the current API specification.
 
 
+
+# Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately as described in [SECURITY.md](SECURITY.md), and follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 # License
 This project code is licensed under the Apache License Version 2.0, see the LICENSE file for more details.

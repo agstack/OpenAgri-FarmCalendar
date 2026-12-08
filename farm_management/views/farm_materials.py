@@ -5,7 +5,6 @@ from django.core.serializers import serialize
 from django.contrib import messages
 from django.urls import reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib import messages
 from django.views.generic.list import ListView
 from django.views.generic.edit import FormMixin, UpdateView
 from django.conf import settings
@@ -32,7 +31,8 @@ class BaseTreatmentMaterialsListManagementView(LoginRequiredMixin, FormMixin, Li
 
     def get_asset_base_api_url(self):
         """Returns the URL of the API list endpoint for the model."""
-        asset_base_api_url = reverse_lazy(f'{self.model._meta.model_name}-list', kwargs={'version': settings.SHORT_API_VERSION})
+        asset_base_api_url = reverse_lazy(f'{self.model._meta.model_name}-list',
+                                          kwargs={'version': settings.SHORT_API_VERSION})
         return asset_base_api_url
 
     def pre_serialize_query_set(self):

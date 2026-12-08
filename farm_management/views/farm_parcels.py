@@ -48,7 +48,8 @@ class FarmParcelView(LoginRequiredMixin, TemplateView):
                 )
         farm_parcels_with_coordinates = [
             {**parcel, "coordinates": f"{parcel_obj.latitude}, {parcel_obj.longitude}"}
-            for parcel, parcel_obj in zip(farm_parcels, FarmParcel.objects.filter(pk__in=[p['pk'] for p in farm_parcels]))
+            for parcel, parcel_obj in zip(farm_parcels,
+                                          FarmParcel.objects.filter(pk__in=[p['pk'] for p in farm_parcels]))
         ]
 
         context["farm_parcels"] = json.dumps(list(farm_parcels_with_coordinates), cls=DjangoJSONEncoder)

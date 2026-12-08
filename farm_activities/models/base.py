@@ -82,8 +82,8 @@ class FarmCalendarActivity(models.Model):
 
     responsible_agent = models.CharField(blank=True, null=True)
     # need to change this into a operation model instead...
-    agricultural_machinery = models.ManyToManyField('farm_management.AgriculturalMachine', related_name='used_in_operations', blank=True)
-    # weather_observation = models.ManyToManyField('farm_management.AgriculturalMachine', related_name='used_in_operations', blank=True, null=True)?
+    agricultural_machinery = models.ManyToManyField('farm_management.AgriculturalMachine',
+                                                    related_name='used_in_operations', blank=True)
 
     parcel = models.ForeignKey(
         'farm_management.FarmParcel',
@@ -183,7 +183,8 @@ class Alert(FarmCalendarActivity):
         CRITICAL = 'critical', _('Critical')
 
 
-    severity = models.CharField(_('Severity'), max_length=255, choices=AlertSeverityChoices.choices, default=AlertSeverityChoices.MODERATE)
+    severity = models.CharField(_('Severity'), max_length=255, choices=AlertSeverityChoices.choices,
+                                default=AlertSeverityChoices.MODERATE)
 
 
 class BaseParcelAreaObservation(Observation):
