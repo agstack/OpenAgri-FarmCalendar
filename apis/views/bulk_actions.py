@@ -3,12 +3,10 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from django.db import transaction
-from drf_spectacular.utils import extend_schema, OpenApiExample, OpenApiResponse, inline_serializer
-from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema, OpenApiResponse
 from rest_framework import serializers
 
 from farm_management.models import FarmAnimal
-from farm_activities.models import AnimalLactatingActivity
 from ..serializers import FarmAnimalSerializer, AnimalLactatingActivitySerializer
 
 
@@ -44,7 +42,7 @@ class BulkAnimalLactatingActivitiesView(APIView):
         tags=['bulk']
     )
     @transaction.atomic
-    def post(self, request, version=None):
+    def post(self, request, version=None):  # noqa: ARG002 - DRF passes the URL's version by name
         results = []
 
         for item in request.data:

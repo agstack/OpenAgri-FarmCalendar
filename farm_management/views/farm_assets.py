@@ -27,7 +27,6 @@ class BaseFarmAssetListManagementView(LoginRequiredMixin, ListView, FormMixin):
     success_url = reverse_lazy('FarmAsset')
     asset_base_url = reverse_lazy('farm_assets')
     form_class = None  # Form for creating/editing FarmAsset instances
-    # form_class = get_generic_farm_asset_form(FarmCrops)  # Form for creating/editing FarmAsset instances
     datatable_fields = ['name', 'parcel']
 
     def get_asset_base_api_url(self):
@@ -70,7 +69,7 @@ class BaseFarmAssetListManagementView(LoginRequiredMixin, ListView, FormMixin):
 
         return context
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request, *_args, **_kwargs):
         self.object_list = self.get_queryset()
         context = self.get_context_data()
         form = self.get_form()
@@ -90,7 +89,6 @@ class BaseFarmAssetListManagementView(LoginRequiredMixin, ListView, FormMixin):
 class BaseFarmAssetUpdateView(UpdateView):
     model = None
     form_class = None
-    # form_class = get_generic_farm_asset_form(FarmCrop)
     template_name = 'farm_management/farm_assets/farm_crops.html'
     success_url = reverse_lazy('farm_crops')
 
@@ -167,7 +165,7 @@ class AgriculturalMachineListView(BaseFarmAssetListManagementView):
 
 
 class AnimalGroupAutocomplete(View):
-    def get(self, request, *args, **kwargs):
+    def get(self, request, *_args, **_kwargs):
         if 'term' in request.GET:
             qs = FarmAnimal.objects.filter(animal_group__icontains=request.GET.get('term'))
             animal_groups = list(set(qs.values_list('animal_group', flat=True)))

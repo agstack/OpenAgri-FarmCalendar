@@ -1,8 +1,6 @@
-import json
 import os
 from pathlib import Path
 
-from django.core.exceptions import ImproperlyConfigured
 from django.contrib.messages import constants as messages
 
 
@@ -145,8 +143,6 @@ CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap4"
 
 CRISPY_TEMPLATE_PACK = "bootstrap4"
 
-# AUTH_USER_MODEL = "harvesthand.DefaultAuthUserExtend"
-
 # https://docs.djangoproject.com/en/dev/ref/settings/#login-redirect-url
 LOGIN_REDIRECT_URL = "calendar"
 
@@ -164,12 +160,6 @@ JWT_LOCAL_USER_ID_FIELD = config('JWT_LOCAL_USER_ID_FIELD', default='username')
 AUTO_CREATE_AUTH_USER = config('AUTO_CREATE_AUTH_USER', default=True, cast=bool)
 POST_AUTH_TOKEN_ATTRIBUTE = config('POST_AUTH_TOKEN_ATTRIBUTE', default='access_token')
 
-#lets igore RSA-based signing for now...
-# with open(str(BASE_DIR / 'public.pem'), 'r') as f:
-#     JWT_PUBLIC_KEY = f.read()
-# with open(str(BASE_DIR / 'private.pem'), 'r') as f:
-#     JWT_PRIVATE_KEY = f.read()
-
 DEFAULT_API_VERSION = config('DEFAULT_API_VERSION', default='1.0.0')
 SHORT_API_VERSION = f'v{DEFAULT_API_VERSION.split(".")[0]}'
 
@@ -181,7 +171,6 @@ REST_FRAMEWORK = {
     'ALLOWED_VERSIONS': ['v1',],
     'VERSION_PARAM': 'version',
     'DEFAULT_PAGINATION_CLASS': None,
-    # 'PAGE_SIZE': 99999999,
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 
     'DEFAULT_RENDERER_CLASSES': [
@@ -218,9 +207,6 @@ DEFAULT_OCSM_JSONLD_CONTEXT_FILE = (
 )
 
 OCSM_JSONLD_CONTEXT_FILE = config('OCSM_JSONLD_CONTEXT_FILE', default=DEFAULT_OCSM_JSONLD_CONTEXT_FILE)
-
-# with open(OCSM_JSONLD_CONTEXT_FILE, 'r') as f:
-#     OCSM_JSONLD_CONTEXT = json.load(f)
 
 # leave like this for now, it keeps response small and I dont really have
 # full knowledge what I can add/remove from the full context
@@ -318,7 +304,6 @@ MESSAGE_TAGS = {
 LANGUAGE_CODE = 'en-gb'
 
 TIME_ZONE = 'UTC'
-# TIME_ZONE = 'Europe/Amsterdam'
 
 USE_L10N = True
 USE_I18N = True

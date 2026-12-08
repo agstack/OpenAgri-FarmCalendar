@@ -1,15 +1,13 @@
 import os
-import json
-from yaml import load, dump
+from yaml import load
 try:
-    from yaml import CLoader as Loader, CDumper as Dumper
+    from yaml import CLoader as Loader
 except ImportError:
-    from yaml import Loader, Dumper
+    from yaml import Loader
 
 import logging
 
-from django.core.management.base import BaseCommand
-from django.db import connections
+from django.core.management.base import BaseCommand, CommandError
 from django.conf import settings
 
 
@@ -25,7 +23,7 @@ class Command(BaseCommand):
 
     def parse_endpoints(self):
         if not os.path.exists(settings.API_SCHEMA_FILE_PATH):
-            raise Exception(f'Missing API schema file used to register endpoints: {settings.API_SCHEMA_FILE_PATH}')
+            raise CommandError(f'Missing API schema file used to register endpoints: {settings.API_SCHEMA_FILE_PATH}')
 
         schema = None
         with open(settings.API_SCHEMA_FILE_PATH, 'r') as file:
@@ -79,5 +77,5 @@ class Command(BaseCommand):
 
 
 
-    def handle(self, *args, **options):
-        endpoints = self.parse_endpoints()
+    def handle(self, *_args, **_options):
+        self.parse_endpoints()

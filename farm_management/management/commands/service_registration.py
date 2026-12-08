@@ -1,22 +1,20 @@
 import os
-from yaml import load, dump
+from yaml import load
 try:
-    from yaml import CLoader as Loader, CDumper as Dumper
+    from yaml import CLoader as Loader
 except ImportError:
-    from yaml import Loader, Dumper
+    from yaml import Loader
 
 import logging
 
-from django.core.management import call_command
-from django.core.management.base import BaseCommand
-from django.db import connections
-from django.db.migrations.executor import MigrationExecutor
-from django.db.migrations.recorder import MigrationRecorder
+from django.core.management.base import BaseCommand, CommandError
 from django.conf import settings
 
 import requests
 
-from farm_activities.models import FarmCalendarActivityType
+# Seconds to wait for GateKeeper before giving up (the container then restarts and tries again).
+GATEKEEPER_TIMEOUT_SECONDS = 30
+
 
 # Set up logging
 logger = logging.getLogger(__name__)
@@ -31,9 +29,9 @@ class Command(BaseCommand):
             "username": f"{settings.FARMCALENDAR_GATEKEEPER_USER}",
             "password": f"{settings.FARMCALENDAR_GATEKEEPER_PASSWORD}"
         }
-        response = requests.post(settings.GATEKEEPER_API_LOGIN_URL, data=data)
+        response = requests.post(settings.GATEKEEPER_API_LOGIN_URL, data=data, timeout=GATEKEEPER_TIMEOUT_SECONDS)
         if response.status_code != 200:
-            raise Exception(
+            raise CommandError(
                 (
                  f'[Status Code {response.status_code}] '
                  f'Could not logging into gatekeeper "{settings.GATEKEEPER_API_LOGIN_URL}" '
@@ -54,14 +52,15 @@ class Command(BaseCommand):
             endpoint = endpoint_data['endpoint']
             logger.debug(f'Will try to register endpoint with data: {endpoint_data}')
             req_headers = {'Authorization': f'Bearer {self.token}'}
-            response = requests.post(settings.GATEKEEPER_ENDPOINT_REG_URL, json=endpoint_data, headers=req_headers)
+            response = requests.post(settings.GATEKEEPER_ENDPOINT_REG_URL, json=endpoint_data, headers=req_headers,
+                                     timeout=GATEKEEPER_TIMEOUT_SECONDS)
             if response.status_code in [200, 201]:
                 logger.info(f'Successfully registered endpoint: {endpoint}')
             else:
                 logger.error(f'Failed to register endpoint: {endpoint}')
                 failed_endpoints_reg[endpoint] = endpoint_data
         if len(failed_endpoints_reg) > 0:
-            raise Exception(f'Failed to register {len(failed_endpoints_reg.keys())} endpoints: {list(failed_endpoints_reg.keys())}')
+            raise CommandError(f'Failed to register {len(failed_endpoints_reg.keys())} endpoints: {list(failed_endpoints_reg.keys())}')
 
 
     def extract_params(self, method_data):
@@ -77,7 +76,7 @@ class Command(BaseCommand):
 
     def parse_endpoints(self):
         if not os.path.exists(settings.API_SCHEMA_FILE_PATH):
-            raise Exception(f'Missing API schema file used to register endpoints: {settings.API_SCHEMA_FILE_PATH}')
+            raise CommandError(f'Missing API schema file used to register endpoints: {settings.API_SCHEMA_FILE_PATH}')
 
         schema = None
         with open(settings.API_SCHEMA_FILE_PATH, 'r') as file:
@@ -109,7 +108,7 @@ class Command(BaseCommand):
 
         return endpoint_data
 
-    def handle(self, *args, **options):
+    def handle(self, *_args, **_options):
         logger.info('Checking if using GATEKEEPER...')
         if settings.GATEKEEPER_ENDPOINT_REG_URL is None:
             logger.info('No GATEKEEPER_ENDPOINT_REG_URL defined. Ignoring service endpoint registration...')

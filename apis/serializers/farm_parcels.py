@@ -8,9 +8,9 @@ from shapely.validation import explain_validity
 from rest_framework import serializers
 
 from farm_management.models import Farm, FarmParcel
-from .base import JSONLDSerializer, URNRelatedField
+from .base import URNRelatedField
 
-from ..schemas import URN_BASE_NAMESPACE, generate_urn
+from ..schemas import generate_urn
 
 
 def snake_to_camel_lower(snake_str):

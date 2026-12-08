@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-import os
-from datetime import datetime, timedelta
 import json
 import requests
 from typing import List, Dict, Any
@@ -19,7 +17,7 @@ def get_auth_token(username, passsword):
         "username": username,
         "password": passsword
     }
-    response = requests.post(url, data=data)
+    response = requests.post(url, data=data, timeout=60)
 
     if response.status_code == 200:
         # Extract tokens from the JSON response
@@ -37,7 +35,7 @@ def send_bulk_request(bulk_data: List[Dict[str, Any]], auth_token):
         'Accept': 'application/json',
     }
 
-    response = requests.post(API_URL, json=bulk_data, headers=headers)
+    response = requests.post(API_URL, json=bulk_data, headers=headers, timeout=60)
     return response
 
 

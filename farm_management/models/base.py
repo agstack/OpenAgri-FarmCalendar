@@ -1,3 +1,4 @@
+import logging
 import uuid
 
 from django.conf import settings
@@ -9,6 +10,8 @@ from simple_history.models import HistoricalRecords
 
 
 from farm_management.asset_registry.agstack import AgstackClient
+
+logger = logging.getLogger(__name__)
 
 
 class BaseModel(models.Model):
@@ -64,12 +67,13 @@ class LocationBaseModel(models.Model):
                     try:
                         agstack_client = AgstackClient()
                         self.geo_id = f'{settings.AGSTACK_GEOID_PREFIX}{agstack_client.register_field_boundary(self.geometry)}'
-                    except Exception as e:
-                        if settings.AGSTACK_AUTO_FALLBACK:
-                            # fallback to internal id UUID based on the geometry string
-                            self.geo_id = uuid.uuid5(uuid.NAMESPACE_DNS, self.geometry)
-                        else:
-                            raise e
+                    except Exception:
+                        if not settings.AGSTACK_AUTO_FALLBACK:
+                            raise
+                        # fallback to internal id UUID based on the geometry string
+                        logger.warning("The AgStack asset registry failed; the geometry gets a local geo ID instead",
+                                       exc_info=True)
+                        self.geo_id = uuid.uuid5(uuid.NAMESPACE_DNS, self.geometry)
             else:
                 # Generate UUID based on the geometry string
                 self.geo_id = uuid.uuid5(uuid.NAMESPACE_DNS, self.geometry)

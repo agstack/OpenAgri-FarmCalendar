@@ -1,9 +1,6 @@
 import json
 
-from django.core.exceptions import ValidationError
 from django import forms
-from django.conf import settings
-from django.forms import modelform_factory
 from django.utils.safestring import mark_safe
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -11,7 +8,7 @@ from django.urls import reverse
 
 
 class ReadOnlyNestedActivitiesWidget(forms.Widget):
-    def render(self, name, value, attrs=None, renderer=None):
+    def render(self, name, value, attrs=None, renderer=None):  # noqa: ARG002 - Django calls render(..., attrs=..., renderer=...); Django calls render(name=..., value=...)
         # Check if there are any nested activities
         if value:
             actual_value = self.choices.queryset.filter(pk__in=value)
@@ -52,7 +49,7 @@ class CompostMaterialsWidget(forms.widgets.Widget):
                 "attrs": self.build_attrs(attrs),
             }
         }
-    def render(self, name, value, attrs=None, renderer=None):
+    def render(self, name, value, attrs=None, renderer=None):  # noqa: ARG002 - Django calls render(..., attrs=..., renderer=...)
         if value is None:
             value = []
         elif isinstance(value, str):

@@ -1,20 +1,10 @@
-import json
 
 from django.core.exceptions import ValidationError
 from django import forms
-from django.conf import settings
-from django.forms import modelform_factory
-from django.utils.safestring import mark_safe
-from django.template.loader import render_to_string
-from django.urls import reverse
 
-from dal import autocomplete
 
 
 from ..models import (
-    FarmCalendarActivityType,
-    FarmCalendarActivity,
-    Observation,
     CompostOperation,
     AddRawMaterialOperation,
     AddRawMaterialCompostQuantity,
@@ -139,7 +129,7 @@ class AddRawMaterialOperationForm(NestedActivityForm):
 
         return data
 
-    def save(self, commit=True):
+    def save(self, commit=True):  # noqa: ARG002 - Django calls save(commit=...)
         instance = super().save(commit=True)
 
         # Now, handle the intermediary model based on the JSON data

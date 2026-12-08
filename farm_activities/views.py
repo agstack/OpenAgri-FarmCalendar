@@ -114,7 +114,7 @@ class FarmCalendarActivityCreateByTypeView(LoginRequiredMixin, View):
     def get(self, request, activity_type):
         GenericActivityForm = get_generic_farm_calendar_activity_form(activity_type=activity_type)
         if GenericActivityForm is None:
-            redirect('pre_register_calendar_activity')
+            return redirect('pre_register_calendar_activity')
         activity_type_instance = FarmCalendarActivityType.objects.get(name=activity_type)
         form = GenericActivityForm(initial={'activity_type': activity_type_instance, 'title': activity_type_instance.name})
         return render(request, self.template_name, {'form': form})
@@ -129,7 +129,7 @@ class FarmCalendarActivityCreateByTypeView(LoginRequiredMixin, View):
 
 
 class FarmCalendarActivityListView(LoginRequiredMixin, View):
-    def get(self, request):
+    def get(self, _request):
         activities_json_data = []
         for activity in FarmCalendarActivity.objects.select_related('activity_type').all():
             end_time = activity.end_datetime.isoformat() if activity.end_datetime else None
@@ -189,7 +189,7 @@ class FarmCalendarActivityEdit(LoginRequiredMixin, View):
 
 
 class FarmCalendarActivityAutocomplete(View):
-    def get(self, request, *args, **kwargs):
+    def get(self, request, *_args, **_kwargs):
         search_term = request.GET.get('term', '')
 
         if search_term:

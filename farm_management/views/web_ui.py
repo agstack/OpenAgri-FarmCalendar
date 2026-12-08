@@ -9,7 +9,10 @@ from django.shortcuts import render, redirect
 
 import requests
 
-from farm_calendar.utils.jwt_utils import get_user_id_from_token, get_token_from_jwt_request
+from farm_calendar.utils.jwt_utils import get_token_from_jwt_request
+
+# Seconds to wait for GateKeeper's sign-out before giving up.
+GATEKEEPER_TIMEOUT_SECONDS = 30
 
 
 def index_view(request):
@@ -55,7 +58,7 @@ def logout_view(request):
         payload = {
             'refresh': token
         }
-        req = requests.post(settings.GATEKEEPER_LOGOUT_API_URL, json=payload)
+        req = requests.post(settings.GATEKEEPER_LOGOUT_API_URL, json=payload, timeout=GATEKEEPER_TIMEOUT_SECONDS)
         if req.status_code != 200:
             messages.error(request, 'Failed to logout current user at gatekeeper')
     response.delete_cookie(settings.JWT_COOKIE_NAME)

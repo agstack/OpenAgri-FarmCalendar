@@ -10,7 +10,6 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'farm_calendar.settings')
 from django.conf import settings
 
 payload = {
-    # 'iat': 1722375999,
     'user_id': '1',
     'exp': datetime.utcnow() + timedelta(days=1),
     'token_type': 'access',
@@ -20,9 +19,7 @@ payload = {
 token = jwt.encode(payload, settings.JWT_SIGNING_KEY, algorithm=settings.JWT_ALG)
 
 
-# url = 'http://localhost:8002/api/v1/Farm/1/'
 url = 'http://localhost:8002/api/v1/FarmParcels/2/'
-# url = 'http://localhost:8002/api/v1/FertilizationOperation/1/'
 
 jwt_token = token
 
@@ -48,7 +45,7 @@ else:
         'auth_token': token
     }
 
-response = requests.get(url, **request_kwargs)
+response = requests.get(url, timeout=60, **request_kwargs)
 
 print(f"Response Status Code: {response.status_code}\n\n")
 print(f"Response Content: {response.text}\n\n")

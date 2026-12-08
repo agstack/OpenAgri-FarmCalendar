@@ -1,11 +1,9 @@
-import json
 
 from django.core.serializers import serialize
 from django.contrib import messages
 from django.urls import reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
-from django.views.generic import TemplateView
 from django.views.generic.list import ListView
 from django.views.generic.edit import FormMixin, UpdateView
 from django.conf import settings
@@ -21,11 +19,8 @@ class BaseTreatmentMaterialsListManagementView(LoginRequiredMixin, FormMixin, Li
     template_name = 'farm_management/farm_materials/treatment_materials.html'
     context_object_name = 'objects'
     success_url = None
-    # success_url = reverse_lazy('fertilizers')
     asset_base_url = None
-    # asset_base_url = reverse_lazy('fertilizers')
     form_class = None  # Form for creating/editing FarmAsset instances
-    # form_class = get_generic_treatment_materials_form(Fertilizer)  # Form for creating/editing materials instances
     datatable_fields = ['name', 'active_substance', 'targeted_towards']
 
     def get_asset_base_api_url(self):
@@ -54,7 +49,7 @@ class BaseTreatmentMaterialsListManagementView(LoginRequiredMixin, FormMixin, Li
 
         return context
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request, *_args, **_kwargs):
         self.object_list = self.get_queryset()
         context = self.get_context_data()
         form = self.get_form()
@@ -74,10 +69,8 @@ class BaseTreatmentMaterialsListManagementView(LoginRequiredMixin, FormMixin, Li
 class BaseTreatmentMaterialUpdateView(UpdateView):
     model = None
     form_class = None
-    # form_class = get_generic_farm_asset_form(FarmCrop)
     template_name = 'farm_management/farm_materials/treatment_materials.html'
     success_url = None
-    # success_url = reverse_lazy('farm_crops')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

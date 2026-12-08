@@ -32,8 +32,9 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS('Setting up FarmCalendarActivityType data...'))
         for def_operation_type in settings.DEFAULT_CALENDAR_ACTIVITY_TYPES.values():
             pk = def_operation_type['id']
-            def_operation_type.pop('built_in_class', None)
-            FarmCalendarActivityType.objects.update_or_create(id=pk, defaults=def_operation_type)
+            # A copy without built_in_class: the settings themselves stay complete for the rest of the process.
+            defaults = {k: v for k, v in def_operation_type.items() if k != 'built_in_class'}
+            FarmCalendarActivityType.objects.update_or_create(id=pk, defaults=defaults)
 
     # Check for pending migrations
     def check_pending_migrations(self):
@@ -53,7 +54,7 @@ class Command(BaseCommand):
         logger.info('No pending migrations detected.')
         return False
 
-    def handle(self, *args, **options):
+    def handle(self, *_args, **_options):
         # Check for migration changes
         self.stdout.write(self.style.SUCCESS('Checking for migration changes...'))
         logger.info('Checking for migration changes...')

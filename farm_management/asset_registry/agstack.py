@@ -3,6 +3,9 @@ from django.conf import settings
 
 import requests
 
+# Seconds to wait for the AgStack asset registry before giving up.
+AGSTACK_TIMEOUT_SECONDS = 30
+
 
 class AgstackClient:
     """
@@ -22,6 +25,7 @@ class AgstackClient:
         response = requests.post(
             self.login_url,
             data={"username": self.user, "password": self.password},
+            timeout=AGSTACK_TIMEOUT_SECONDS,
         )
         self.access_token = response.json()["access_token"]
 
@@ -30,7 +34,7 @@ class AgstackClient:
         if not self.access_token:
             self._login()
 
-    def register_field_boundary(self, wkt_geometry, threshold=95, s2_index=(8, 13)):
+    def register_field_boundary(self, wkt_geometry):
         self._ensure_access_token()
 
         headers = {
@@ -43,13 +47,13 @@ class AgstackClient:
             "wkt": wkt_geometry,
         }
         endpoint_url = self.register_field_url
-        resp = requests.post(endpoint_url, json=data, headers=headers)
+        resp = requests.post(endpoint_url, json=data, headers=headers, timeout=AGSTACK_TIMEOUT_SECONDS)
 
         # If token expired/invalid, login again and retry once
         if resp.status_code == 401 or 'invalid token' in resp.json().get('message', '').lower():
             self._login()
             headers["Authorization"] = f"Bearer {self.access_token}"
-            resp = requests.post(endpoint_url, json=data, headers=headers)
+            resp = requests.post(endpoint_url, json=data, headers=headers, timeout=AGSTACK_TIMEOUT_SECONDS)
 
         geo_id = None
         try:
@@ -60,8 +64,8 @@ class AgstackClient:
                 geo_id = result['matched geo ids'][0]
             else:
                 raise ValueError("Invalid response from AgStack API")
-        except Exception as e:
-            raise ValueError("Invalid response from AgStack API")
+        except Exception as e:  # not JSON, or not the expected fields
+            raise ValueError("Invalid response from AgStack API") from e
         return geo_id
 
 

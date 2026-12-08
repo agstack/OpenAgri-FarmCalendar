@@ -59,7 +59,6 @@ class FarmParcel(BaseModel, LocationBaseModel):
     is_cultivated_in_levels = models.BooleanField(default=False)
     is_ground_slope = models.BooleanField(default=False)
     depiction = models.URLField(max_length=500, blank=True, null=True)
-    # irrigation_system = models.ForeignKey(IrrigationSystem, on_delete=models.SET_NULL, null=True, blank=True, related_name="parcels")
     irrigation_flow = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True, validators=[])
 
     objects = models.Manager()

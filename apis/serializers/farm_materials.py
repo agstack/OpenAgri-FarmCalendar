@@ -1,5 +1,4 @@
 import re
-import uuid
 from decimal import Decimal
 from rest_framework import serializers
 
@@ -14,7 +13,6 @@ from ..schemas import generate_urn
 
 
 class BaseTreatmentMaterialsSerializer(serializers.ModelSerializer):
-    # hasCost = serializers.CharField(source='in_region', allow_null=True)
 
     # Limits follow the model columns, so overlong text is refused instead of failing in the database.
     hasCommercialName = serializers.CharField(source='name', max_length=100)

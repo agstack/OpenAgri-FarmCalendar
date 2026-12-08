@@ -688,8 +688,11 @@ class AddRawMaterialOperationSerializer(GenericOperationSerializer):
         return operation
 
     def update(self, instance, validated_data):
-        compost_data = validated_data.pop('addrawmaterialcompostquantity_set', [])
+        # Left out of the request (a PATCH of other fields): the stored materials stay as they are.
+        compost_data = validated_data.pop('addrawmaterialcompostquantity_set', None)
         instance = super().update(instance, validated_data)
+        if compost_data is None:
+            return instance
 
         instance.addrawmaterialcompostquantity_set.all().delete()
         for compost in compost_data:
@@ -729,8 +732,6 @@ class CompostTurningOperationSerializer(GenericOperationSerializer):
 
 
 class CompostPileFieldSerializer(serializers.Serializer):
-    # pile_id = serializers.CharField(source='compost_pile_id')
-
     def to_representation(self, instance):
         return {
             '@id': generate_urn('CompostPile',obj_id=instance),
@@ -756,8 +757,6 @@ class CompostOperationSerializer(FarmCalendarActivitySerializer):
         read_only=True
     )
 
-    # isOperatedOn = serializers.CharField(source='compost_pile_id')
-    # isOperatedOn = CompostPileFieldSerializer(source='compost_pile_id')
     isOperatedOn = URNCharField(
         class_names=['CompostPile'], source='compost_pile_id', read_only=False, max_length=355
     )
@@ -791,7 +790,7 @@ class CompostOperationSerializer(FarmCalendarActivitySerializer):
                 try:
                     class_name = getattr(nested_activity, field).__class__.__name__
                     break
-                except ObjectDoesNotExist as e:
+                except ObjectDoesNotExist:
                     continue
 
             fixed_id = json_activity['@id'].format(class_name=class_name)

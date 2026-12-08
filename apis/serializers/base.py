@@ -63,12 +63,6 @@ class URNCharField(serializers.CharField):
         if ':' in raw_id:
             raise serializers.ValidationError("The ID can't contain a colon (:).")
 
-        # Ensure the ID is valid (UUID or integer depending on the target field)
-        # try:
-        #     raw_id = UUID(raw_id)
-        # except (ValueError, TypeError):
-        #     raise serializers.ValidationError("Invalid ID in URN.")
-
         # Fetch the related instance
         return super().to_internal_value(raw_id)
 
@@ -131,8 +125,8 @@ class URNRelatedField(PrimaryKeyRelatedField):
         # Ensure the ID is valid (UUID or integer depending on the target field)
         try:
             raw_id = UUID(raw_id)
-        except (ValueError, TypeError):
-            raise serializers.ValidationError("Invalid ID in URN.")
+        except (ValueError, TypeError) as e:
+            raise serializers.ValidationError("Invalid ID in URN.") from e
 
         # Fetch the related instance
         return super().to_internal_value(raw_id)

@@ -85,7 +85,7 @@ compost_operations_router.register(r'CompostTurningOperations', CompostTurningOp
 
 
 urlpatterns = [
-    path('api/', lambda request: redirect('api-root', settings.SHORT_API_VERSION)),
+    path('api/', lambda _request: redirect('api-root', settings.SHORT_API_VERSION)),
     path('api/<str:version>/', include([
         path('', include(router.urls)),  # Register versioned API routes
         path('', include(compost_operations_router.urls)),  # Register versioned API routes

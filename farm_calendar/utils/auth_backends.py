@@ -1,4 +1,7 @@
+import logging
+
 from django.conf import settings
+from django.db import DatabaseError
 from django.contrib.auth.backends import BaseBackend
 from django.contrib.auth import get_user_model
 from django.contrib.auth import authenticate
@@ -8,8 +11,11 @@ from rest_framework.exceptions import AuthenticationFailed
 from farm_calendar.utils.jwt_utils import get_user_id_from_token, get_token_from_jwt_request
 
 
+logger = logging.getLogger(__name__)
+
+
 class CustomJWTAuthenticationBackend(BaseBackend):
-    def authenticate(self, request, token, **kwargs):
+    def authenticate(self, _request, token, **_kwargs):
         user_id = get_user_id_from_token(token)
         if not user_id:
             return None
@@ -31,8 +37,8 @@ class CustomJWTAuthenticationBackend(BaseBackend):
                 new_user.set_unusable_password()
                 try:
                     new_user.save()
-                except Exception:
-                    pass
+                except DatabaseError:
+                    logger.exception("Couldn't save the new local user %s", user_id)
                 else:
                     return new_user
             return None

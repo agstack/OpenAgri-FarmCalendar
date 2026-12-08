@@ -1,7 +1,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from .base import NamedHistoricalBaseModel, BaseModel
+from .base import NamedHistoricalBaseModel
 
 
 class FarmAsset(NamedHistoricalBaseModel):
@@ -138,8 +138,6 @@ class FarmSensor(FarmAsset):
         verbose_name = "Farm Sensor"
         verbose_name_plural = "Farm Sensors"
 
-    # not sure this should be here... gonna leave out for now
-    # data_stream_uri = models.URLField()
     sensor_type = models.CharField()
     public = models.BooleanField(default=False)
 

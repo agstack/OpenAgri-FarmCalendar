@@ -6,7 +6,6 @@ from typing import List, Dict, Any
 
 # Fixed constants
 LACTATING_ACTIVITY_TYPE_ID = '00000000-0000-0000-0000-000000000014'
-# PARCEL_ID = "urn:farmcalendar:Parcel:00000000-0000-0000-0000-000000000001"
 
 
 def translate_csv_into_bulk_data(csv_file_path: str) -> List[Dict[str, Any]]:
@@ -98,7 +97,6 @@ def translate_csv_into_bulk_data(csv_file_path: str) -> List[Dict[str, Any]]:
                 "activityType": LACTATING_ACTIVITY_TYPE_ID,
                 "title": f"Lactation {row['Lactation number']} - Production Check",
                 "details": f"Milk recording on {row['Test date']}",
-                # "hasStartDatetime": test_date.isoformat() + 'T00:00:00Z',
                 "hasStartDatetime": test_date.strftime('%Y-%m-%dT08:00:00Z'),
                 "hasEndDatetime": None,
                 "hasDaysInMilk": float(row['Days in milk']),

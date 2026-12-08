@@ -13,8 +13,6 @@ class FertilizationOperation(FarmCalendarActivity):
         verbose_name = "Fertilization Operation"
         verbose_name_plural = "Fertilization Operations"
 
-    # treated_area = models.IntegerField(blank=True, null=True)
-    # fertilization_type = models.CharField(max_length=255, blank=True, null=True)
     applied_amount = models.DecimalField(max_digits=10, decimal_places=2)
     applied_amount_unit = models.CharField(max_length=255)
 
@@ -44,10 +42,6 @@ class IrrigationOperation(FarmCalendarActivity):
 
     irrigation_system = models.CharField(max_length=50, choices=IrrigationSystemChoices.choices,
                                         default=IrrigationSystemChoices.SPRINKLER)
-
-    # def save(self, *args, **kwargs):
-    #     self.activity_type, _ = FarmCalendarActivityType.objects.get_or_create(name=settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['irrigation']['name'])
-    #     super().save(*args, **kwargs)
 
 
 class CropProtectionOperation(FarmCalendarActivity):
@@ -212,7 +206,7 @@ class CropPlantingActivity(FarmCalendarActivity):
         verbose_name = "Crop Planting Activity"
         verbose_name_plural = "Crop Planting Activities"
 
-    # OCSM: hasAgriCrop
+    # OCSM term hasAgriCrop
     crop = models.ForeignKey(
         'farm_management.FarmCrop',
         on_delete=models.CASCADE,
@@ -220,14 +214,14 @@ class CropPlantingActivity(FarmCalendarActivity):
         null=False,
     )
 
-    # OCSM: plantingFrom (e.g. "seed", "seedling", "cutting")
+    # OCSM term plantingFrom (e.g. "seed", "seedling", "cutting")
     planting_from = models.CharField(max_length=255, blank=True, null=True)
 
-    # OCSM: hasAppliedAmount -> {unit, numericValue}
+    # OCSM term hasAppliedAmount -> {unit, numericValue}
     applied_amount = models.DecimalField(max_digits=10, decimal_places=2)
     applied_amount_unit = models.CharField(max_length=255)
 
-    # OCSM: hasArea
+    # OCSM term hasArea
     area = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
 
 class CropHarvestActivity(FarmCalendarActivity):
@@ -238,7 +232,7 @@ class CropHarvestActivity(FarmCalendarActivity):
         verbose_name = "Crop Harvest Activity"
         verbose_name_plural = "Crop Harvest Activities"
 
-    # OCSM: hasAgriCrop
+    # OCSM term hasAgriCrop
     crop = models.ForeignKey(
         'farm_management.FarmCrop',
         on_delete=models.CASCADE,
@@ -246,11 +240,11 @@ class CropHarvestActivity(FarmCalendarActivity):
         null=False,
     )
 
-    # OCSM: productionAmount -> {unit, numericValue}
+    # OCSM term productionAmount -> {unit, numericValue}
     production_amount = models.DecimalField(max_digits=10, decimal_places=2)
     production_amount_unit = models.CharField(max_length=255)
 
-    # OCSM: hasArea
+    # OCSM term hasArea
     area = models.DecimalField(max_digits=15, decimal_places=2, blank=True, null=True)
 
 
@@ -262,7 +256,7 @@ class StartCultivationActivity(FarmCalendarActivity):
         verbose_name = "Start Cultivation Activity"
         verbose_name_plural = "Start Cultivation Activities"
 
-    # OCSM: hasAgriCrop
+    # OCSM term hasAgriCrop
     crop = models.ForeignKey(
         'farm_management.FarmCrop',
         on_delete=models.CASCADE,
@@ -270,7 +264,7 @@ class StartCultivationActivity(FarmCalendarActivity):
         null=False,
     )
 
-    # OCSM: cultivationSeason (plain string, e.g. "2026/2027")
+    # OCSM term cultivationSeason (plain string, e.g. "2026/2027")
     cultivation_season = models.CharField(max_length=255, blank=True, null=True)
 
 # probably usefull in the future to setup a generic crop activity sa base for all these as well...
@@ -282,7 +276,7 @@ class EndCultivationActivity(FarmCalendarActivity):
         verbose_name = "End Cultivation Activity"
         verbose_name_plural = "End Cultivation Activities"
 
-    # OCSM: hasAgriCrop
+    # OCSM term hasAgriCrop
     crop = models.ForeignKey(
         'farm_management.FarmCrop',
         on_delete=models.CASCADE,
@@ -290,5 +284,5 @@ class EndCultivationActivity(FarmCalendarActivity):
         null=False,
     )
 
-    # OCSM: cultivationSeason (plain string, e.g. "2026/2027")
+    # OCSM term cultivationSeason (plain string, e.g. "2026/2027")
     cultivation_season = models.CharField(max_length=255, blank=True, null=True)

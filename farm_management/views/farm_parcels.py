@@ -10,7 +10,7 @@ from django.views.decorators.cache import never_cache
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import TemplateView
 
-from farm_management.models import FarmParcel, Farm
+from farm_management.models import FarmParcel
 from farm_management.forms.farm_parcels import FarmParcelsForm
 
 
@@ -49,7 +49,7 @@ class FarmParcelView(LoginRequiredMixin, TemplateView):
 
         return context
 
-    def get(self, request, *args, **kwargs):
+    def get(self, request, *_args, **kwargs):
         pk = self.kwargs.get('pk')
 
         if pk:
@@ -65,7 +65,7 @@ class FarmParcelView(LoginRequiredMixin, TemplateView):
         })
         return render(request, self.template_name, context)
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request, *_args, **kwargs):
         pk = self.kwargs.get('pk')
 
         if pk:
@@ -88,7 +88,7 @@ class FarmParcelView(LoginRequiredMixin, TemplateView):
         return render(request, self.template_name, context)
 
     # Handle DELETE requests for deleting
-    def delete(self, request, *args, **kwargs):
+    def delete(self, _request, *_args, **kwargs):
         pk = kwargs.get('pk')
         farm_parcel = get_object_or_404(FarmParcel, pk=pk)
         farm_parcel.delete()

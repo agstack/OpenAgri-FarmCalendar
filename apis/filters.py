@@ -1,9 +1,11 @@
+import logging
 from functools import lru_cache
 
 
 from django_filters import rest_framework as filters
 from django.utils.translation import gettext_lazy as _
 
+from shapely.errors import ShapelyError
 from shapely.wkt import loads
 from shapely.geometry import Point
 
@@ -33,6 +35,9 @@ from farm_activities.models import (
 )
 
 
+logger = logging.getLogger(__name__)
+
+
 @lru_cache(maxsize=10)
 def is_point_in_geometry(geometry_wkt, point):
     """Check if point is contained in geometry WKT"""
@@ -40,7 +45,8 @@ def is_point_in_geometry(geometry_wkt, point):
         return False
     try:
         return loads(geometry_wkt).contains(point)
-    except:
+    except ShapelyError as e:
+        logger.warning("A parcel boundary can't be read, so it doesn't count as containing the point: %s", e)
         return False
 
 
@@ -55,7 +61,7 @@ class FarmParcelFilter(filters.FilterSet):
         model = FarmParcel
         fields = ['identifier', 'farm', 'parcel_type', 'geo_id', 'status']
 
-    def filter_contains_point(self, queryset, name, value):
+    def filter_contains_point(self, queryset, _name, value):
         """
         Filter farm parcels that contain the given point.
         Input format: "latitude,longitude" (WGS84 coordinates)

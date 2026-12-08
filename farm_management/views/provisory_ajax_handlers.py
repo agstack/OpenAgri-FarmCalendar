@@ -1,4 +1,4 @@
-from django.db import models, transaction, DatabaseError
+from django.db import transaction, DatabaseError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views import View
@@ -40,7 +40,7 @@ class AjaxHandlerView(LoginRequiredMixin, View):
         else:
             return JsonResponse({"error": "Invalid action"}, status=400)
 
-    def toggle_status(self, request, model, pk):
+    def toggle_status(self, _request, model, pk):
         if not model or not pk:
             return JsonResponse({"error": "Missing subject or primary key for toggling status."}, status=400)
 
@@ -59,7 +59,7 @@ class AjaxHandlerView(LoginRequiredMixin, View):
         return JsonResponse({"farm_status": obj.status, "message": message})
 
     @transaction.atomic
-    def delete_object(self, request, model, pk):
+    def delete_object(self, _request, model, pk):
         if not model or not pk:
             return JsonResponse({"error": "Missing subject or primary key for deletion."}, status=400)
 

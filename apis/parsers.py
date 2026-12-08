@@ -1,5 +1,4 @@
 from rest_framework.parsers import JSONParser
-from rest_framework.exceptions import ParseError
 
 from .renderers import JSONLDRenderer
 

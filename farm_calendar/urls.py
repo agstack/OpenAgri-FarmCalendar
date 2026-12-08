@@ -20,7 +20,6 @@ from django.contrib import admin
 from django.urls import path, include, re_path
 from django.views.static import serve
 
-from rest_framework import routers
 
 
 urlpatterns = [
@@ -30,22 +29,6 @@ urlpatterns = [
     path("", include("farm_activities.urls")),
     path("", include("apis.urls")),
 ]
-
-# # should be on an apis app
-# from harvesthand.views import FarmAreaViewSet, FarmPlantViewSet, FarmAnimalViewSet, FarmEquipmentViewSet
-# from farmactivities.views import FarmActivityViewSet, FarmActivityTypeViewSet
-
-# router = routers.DefaultRouter()
-# router.register(r'FarmAreas', FarmAreaViewSet)
-# router.register(r'FarmPlants', FarmPlantViewSet)
-# router.register(r'FarmAnimals', FarmAnimalViewSet)
-# router.register(r'FarmEquipments', FarmEquipmentViewSet)
-# router.register(r'FarmActivities', FarmActivityViewSet)
-# router.register(r'FarmActivityTypes', FarmActivityTypeViewSet)
-
-# urlpatterns += [
-#     path('api/', include(router.urls)),
-# ]
 
 if settings.DEBUG:
     urlpatterns += staticfiles_urlpatterns()

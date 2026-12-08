@@ -23,7 +23,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--force', action='store_true', help='Load even when registry entries exist (existing ids are kept).')
 
-    def handle(self, *args, **options):
+    def handle(self, *_args, **options):
         for model, file_name, extra_field, cast in CATALOGUE:
             label = model._meta.verbose_name_plural
             existing = model.objects.filter(**REGISTRY).count()
