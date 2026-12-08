@@ -91,7 +91,7 @@ class Command(BaseCommand):
             all_methods.extend(['HEAD', 'OPTIONS'])
             combined_params = set()
 
-            for method, method_data in methods.items():
+            for method_data in methods.values():
                 combined_params.update(self.extract_params(method_data))
 
             data = {

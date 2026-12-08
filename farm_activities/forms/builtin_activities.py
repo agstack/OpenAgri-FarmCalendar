@@ -7,7 +7,6 @@ from django import forms
 from ..models import (
     CompostOperation,
     AddRawMaterialOperation,
-    AddRawMaterialCompostQuantity,
     FertilizationOperation,
     IrrigationOperation,
     CropProtectionOperation,
@@ -25,7 +24,6 @@ from ..models import (
     StartCultivationActivity,
     EndCultivationActivity,
 )
-from farm_management.models import CompostMaterial
 
 from .base import (
     FarmCalendarActivityForm,
@@ -105,16 +103,12 @@ class AddRawMaterialOperationForm(NestedActivityForm):
         super().__init__(*args, **kwargs)
 
         if self.instance and self.instance.pk:
-            initial_data = []
             compost_quantities = self.instance.compost_materials.through.objects.filter(operation=self.instance)
-
-            for compost_quantity in compost_quantities:
-                initial_data.append({
-                    'material_name': compost_quantity.material.name,
-                    'quantity': str(compost_quantity.applied_amount),
-                    'unit': compost_quantity.applied_amount_unit,
-                })
-            self.initial['compost_materials_json'] = initial_data
+            self.initial['compost_materials_json'] = [{
+                'material_name': compost_quantity.material.name,
+                'quantity': str(compost_quantity.applied_amount),
+                'unit': compost_quantity.applied_amount_unit,
+            } for compost_quantity in compost_quantities]
 
     def clean_compost_materials_json(self):
         data = self.cleaned_data.get('compost_materials_json')
@@ -138,15 +132,11 @@ class AddRawMaterialOperationForm(NestedActivityForm):
         # Clear existing relationships (if any)
         instance.compost_materials.clear()
 
-        for item in compost_materials_data:
-            # Create the intermediary model objects from the JSON data
-            AddRawMaterialCompostQuantity.objects.create(
-                operation=instance,
-                material=CompostMaterial.objects.get_or_create(name=item['material_name'])[0],
-                applied_amount=item['quantity'],
-                applied_amount_unit=item['unit']
-            )
-
+        # Create the intermediary model objects from the JSON data
+        instance.add_compost_materials([
+            (item['material_name'], {'applied_amount': item['quantity'], 'applied_amount_unit': item['unit']})
+            for item in compost_materials_data
+        ])
         return instance
 
 

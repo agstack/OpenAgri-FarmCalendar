@@ -140,6 +140,30 @@ class AddRawMaterialOperation(FarmCalendarActivity):
 
     compost_materials = models.ManyToManyField('farm_management.CompostMaterial', through='farm_activities.AddRawMaterialCompostQuantity')
 
+    def add_compost_materials(self, items):
+        """Adds (material name, quantity fields) pairs to the operation, in order, creating the materials not known
+        yet: three queries and their history whatever the number of materials, instead of two queries each."""
+        from simple_history.utils import bulk_create_with_history
+        from farm_management.models import CompostMaterial
+
+        names = list(dict.fromkeys(name for name, _ in items))
+        stored = list(CompostMaterial.objects.filter(name__in=names))
+        known = {material.name: material for material in stored}
+        if len(known) < len(stored):
+            # Several materials of one name: the same error as get_or_create gave before.
+            duplicate = next(name for name in names if sum(material.name == name for material in stored) > 1)
+            CompostMaterial.objects.get(name=duplicate)
+        new_materials, quantities = [], []
+        for name, fields in items:
+            # Made in the same order as one at a time before: a material, then its quantity.
+            if name not in known:
+                known[name] = CompostMaterial(name=name)
+                new_materials.append(known[name])
+            quantities.append(AddRawMaterialCompostQuantity(operation=self, material=known[name], **fields))
+        if new_materials:
+            bulk_create_with_history(new_materials, CompostMaterial)
+        AddRawMaterialCompostQuantity.objects.bulk_create(quantities)
+
 
 class AddRawMaterialCompostQuantity(models.Model):
     class Meta:

@@ -10,7 +10,6 @@ from rest_framework import serializers
 from farm_management.models import (
     Fertilizer,
     Pesticide,
-    CompostMaterial,
     FarmParcel,
     FarmCrop,
     FarmAnimal,
@@ -251,7 +250,7 @@ class FarmCalendarActivityTypeSerializer(serializers.ModelSerializer):
         ]
 
     def _get_reverse_for_built_in_activity(self, obj):
-        for key, val in settings.DEFAULT_CALENDAR_ACTIVITY_TYPES.items():
+        for val in settings.DEFAULT_CALENDAR_ACTIVITY_TYPES.values():
             if str(obj.pk) == str(val['id']):
                 built_in_class = val.get('built_in_class')
                 app_label, model_name = built_in_class.split('.')
@@ -680,11 +679,7 @@ class AddRawMaterialOperationSerializer(GenericOperationSerializer):
 
         compost_data = validated_data.pop('addrawmaterialcompostquantity_set', [])
         operation = super().create(validated_data)
-
-        for compost in compost_data:
-            material = CompostMaterial.objects.get_or_create(name=compost.pop('material')['name'])[0]
-            AddRawMaterialCompostQuantity.objects.create(operation=operation, material=material, **compost)
-
+        operation.add_compost_materials([(compost.pop('material')['name'], compost) for compost in compost_data])
         return operation
 
     def update(self, instance, validated_data):
@@ -695,11 +690,7 @@ class AddRawMaterialOperationSerializer(GenericOperationSerializer):
             return instance
 
         instance.addrawmaterialcompostquantity_set.all().delete()
-        for compost in compost_data:
-            material = CompostMaterial.objects.get_or_create(name=compost.pop('material')['name'])[0]
-
-            AddRawMaterialCompostQuantity.objects.create(operation=instance, material=material, **compost)
-
+        instance.add_compost_materials([(compost.pop('material')['name'], compost) for compost in compost_data])
         return instance
 
 

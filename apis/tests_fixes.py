@@ -136,3 +136,12 @@ class InitialSetupTestCase(TestCase):
         built_in = [t for t in settings.DEFAULT_CALENDAR_ACTIVITY_TYPES.values() if 'built_in_class' in t]
         self.assertGreater(len(built_in), 5)  # they were taken out of the settings while saving
         self.assertEqual(FarmCalendarActivityType.objects.count(), len(settings.DEFAULT_CALENDAR_ACTIVITY_TYPES))
+
+    def test_the_check_for_missing_default_types_takes_one_query(self):
+        command = InitialSetup()
+        self.assertTrue(command.check_for_initial_data())  # empty table
+        command.setup_initial_data()
+        with self.assertNumQueries(2):  # is there any type, and which of the defaults are there
+            self.assertIsNone(command.check_for_initial_data())
+        FarmCalendarActivityType.objects.filter(id=settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['irrigation']['id']).delete()
+        self.assertTrue(command.check_for_initial_data())

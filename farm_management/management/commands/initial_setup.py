@@ -1,4 +1,5 @@
 import logging
+import uuid
 
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
@@ -23,9 +24,11 @@ class Command(BaseCommand):
         if not FarmCalendarActivityType.objects.exists():
             return True
 
-        for def_operation_type in settings.DEFAULT_CALENDAR_ACTIVITY_TYPES.values():
-            if len(FarmCalendarActivityType.objects.filter(id=def_operation_type['id'])) == 0:
-                return True
+        # One query for all the default types, instead of one per type.
+        default_ids = {uuid.UUID(str(t['id'])) for t in settings.DEFAULT_CALENDAR_ACTIVITY_TYPES.values()}
+        stored_ids = set(FarmCalendarActivityType.objects.filter(id__in=default_ids).values_list('id', flat=True))
+        if default_ids - stored_ids:
+            return True
 
     def setup_initial_data(self):
         # Populate FarmCalendarActivityType
