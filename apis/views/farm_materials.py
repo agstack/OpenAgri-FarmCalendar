@@ -1,3 +1,5 @@
+"""API viewsets for the fertiliser and pesticide catalogues, with search and optional paging."""
+
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, permissions, viewsets
 
@@ -19,8 +21,7 @@ CATALOGUE_SEARCH_FIELDS = ['name', 'active_substance', 'targeted_towards', 'desc
 
 
 class FertilizerViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows Fertilizer to be viewed or edited.
+    """API endpoint that allows Fertilizer to be viewed or edited.
 
     Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
     """
@@ -35,8 +36,7 @@ class FertilizerViewSet(viewsets.ModelViewSet):
 
 
 class PesticideViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows Pesticide to be viewed or edited.
+    """API endpoint that allows Pesticide to be viewed or edited.
 
     Optional query parameters: ``search``, ``page``, ``page_size`` (max 500).
     """

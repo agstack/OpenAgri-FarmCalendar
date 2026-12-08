@@ -1,3 +1,5 @@
+"""Management command that registers the service's API endpoints with GateKeeper."""
+
 import os
 from yaml import load
 try:
@@ -22,9 +24,17 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 
 
 class Command(BaseCommand):
+    """Registers every endpoint of the API schema file with GateKeeper; entrypoint.sh runs it at start-up.
+
+    Nothing happens when GATEKEEPER_ENDPOINT_REG_URL is not set.
+    """
     help = "Register all endpoints for Swagger's API schema into gatekeeper, if gatekeeper is present"
 
     def login_to_gatekeeper(self):
+        """Signs in to GateKeeper with the service's account and returns the access token.
+
+        A reply other than 200 raises CommandError.
+        """
         data = {
             "username": f"{settings.FARMCALENDAR_GATEKEEPER_USER}",
             "password": f"{settings.FARMCALENDAR_GATEKEEPER_PASSWORD}"
@@ -44,6 +54,10 @@ class Command(BaseCommand):
         return token
 
     def register_endpoints(self, endpoints):
+        """Registers each endpoint with GateKeeper and logs the result.
+
+        All endpoints are tried; if any failed, a CommandError at the end names them.
+        """
         total_endpoints = len(endpoints)
         logger.info(f'Registering {total_endpoints} endpoints ...')
 
@@ -64,6 +78,7 @@ class Command(BaseCommand):
 
 
     def extract_params(self, method_data):
+        """Returns the query parameters of one operation as "name={type}" strings."""
         params = []
         if 'parameters' in method_data:
             for param in method_data['parameters']:
@@ -75,6 +90,12 @@ class Command(BaseCommand):
         return params
 
     def parse_endpoints(self):
+        """Reads the API schema file and builds one GateKeeper registration per path.
+
+        Each entry holds the service's internal URL and name, the path without its leading slash, its methods plus HEAD
+        and OPTIONS, the API version and the query parameters of all its methods joined with "&". A missing schema file
+        raises CommandError.
+        """
         if not os.path.exists(settings.API_SCHEMA_FILE_PATH):
             raise CommandError(f'Missing API schema file used to register endpoints: {settings.API_SCHEMA_FILE_PATH}')
 
@@ -109,6 +130,7 @@ class Command(BaseCommand):
         return endpoint_data
 
     def handle(self, *_args, **_options):
+        """Signs in to GateKeeper and registers all endpoints; nothing happens without GATEKEEPER_ENDPOINT_REG_URL."""
         logger.info('Checking if using GATEKEEPER...')
         if settings.GATEKEEPER_ENDPOINT_REG_URL is None:
             logger.info('No GATEKEEPER_ENDPOINT_REG_URL defined. Ignoring service endpoint registration...')

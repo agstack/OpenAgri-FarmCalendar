@@ -1,3 +1,5 @@
+"""URL routes of the farm calendar web pages: the calendar, its activities and the activity types."""
+
 from django.urls import path
 
 

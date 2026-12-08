@@ -1,7 +1,8 @@
-"""
-Fixes of 8 December: a compost addition keeps its materials when an update leaves them out, the activity form
-page redirects for a type without a form instead of failing, and failures that were swallowed are logged. Calls to
-GateKeeper and the AgStack asset registry have a time limit; nothing leaves the test.
+"""Tests of the fixes of 8 December 2026.
+
+A compost addition keeps its materials when an update leaves them out, the activity form page redirects for a type
+without a form instead of failing, and failures that were swallowed are logged. Calls to GateKeeper and the AgStack
+asset registry have a time limit; nothing leaves the test.
 """
 from unittest.mock import MagicMock, patch
 

@@ -1,3 +1,5 @@
+"""Forms of the farm activity web pages, and the choice of form for an activity type."""
+
 from django.conf import settings
 
 from ..models import FarmCalendarActivityType
@@ -6,6 +8,11 @@ from .builtin_activities import *
 
 
 def get_generic_farm_calendar_activity_form(activity_type):
+    """Returns the form class for the activity type with the given name, or None when there is no such type.
+
+    Built-in types get their own form; any other type gets ObservationForm, AlertForm or
+    FarmCalendarActivityForm according to its category.
+    """
     activity_type_modelform_map = {
         settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['fertilization']['name']: FertilizationOperationForm,
         settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['irrigation']['name']: IrrigationOperationForm,

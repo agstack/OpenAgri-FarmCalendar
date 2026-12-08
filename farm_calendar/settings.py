@@ -1,3 +1,11 @@
+"""Django settings of the Farm Calendar service.
+
+Most values are read from environment variables (or a .env file) through python-decouple: security and
+allowed hosts, the GateKeeper connection, the AgStack asset registry, the Reporting service, JWT sign-in,
+the REST API and its OCSM JSON-LD context, and the database. The file also defines the built-in calendar
+activity types (DEFAULT_CALENDAR_ACTIVITY_TYPES) with their fixed IDs and colours.
+"""
+
 import os
 from pathlib import Path
 
@@ -32,6 +40,11 @@ if EXTRA_ALLOWED_HOSTS is not None:
     ALLOWED_HOSTS.extend(EXTRA_ALLOWED_HOSTS)
 
 def default_crsf_from_allowed_host_format(host_list):
+    """Builds the default CSRF_TRUSTED_ORIGINS from the allowed hosts, as a comma-separated string.
+
+    Each host gives an http:// and an https:// origin; a host starting with a dot becomes a wildcard
+    (*.example.org), and IPv6 addresses in brackets are skipped.
+    """
     crsf_host_format = []
     for host in host_list:
         if host.startswith('['):

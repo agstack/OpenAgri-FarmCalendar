@@ -1,3 +1,5 @@
+"""API serializers for farms and parcels, with their contact person, address, boundary and location."""
+
 import re
 import uuid
 from decimal import Decimal
@@ -14,6 +16,7 @@ from ..schemas import generate_urn
 
 
 def snake_to_camel_lower(snake_str):
+    """Turns a snake_case name into lowerCamelCase, e.g. admin_unit_l1 into adminUnitL1."""
     components = snake_str.split('_')
     return components[0] + ''.join(x.capitalize() for x in components[1:])
 
@@ -23,10 +26,12 @@ def optional_text(max_length=None, **kwargs):
 
 
 class ContactPersonField(serializers.Serializer):
+    """A farm's contact person as a nested `Person` object with `firstname` and `lastname`, both optional."""
     firstname = optional_text(255, source='contact_person_firstname')
     lastname = optional_text(255, source='contact_person_lastname')
 
     def to_representation(self, instance):
+        """Returns the names as a `Person` with an `@id` URN derived from them; empty when neither is known."""
         # Shown when either name is known; the @id is derived from the names, as before.
         firstname = instance.contact_person_firstname or ''
         lastname = instance.contact_person_lastname or ''
@@ -42,6 +47,7 @@ class ContactPersonField(serializers.Serializer):
 
 
 class AddressField(serializers.Serializer):
+    """A farm's address as a nested `Address` object; every part is optional."""
     adminUnitL1 = optional_text(255, source='admin_unit_l1')
     adminUnitL2 = optional_text(255, source='admin_unit_l2')
     addressArea = optional_text(255, source='address_area')
@@ -56,6 +62,7 @@ class AddressField(serializers.Serializer):
         return val
 
     def to_representation(self, instance):
+        """Returns the address as an `Address` with an `@id` URN derived from all its parts."""
         address_str = "".join([
             self._get_none_attr_as_empty_str(instance, 'admin_unit_l1'),
             self._get_none_attr_as_empty_str(instance, 'admin_unit_l2'),
@@ -77,6 +84,11 @@ class AddressField(serializers.Serializer):
         }
 
 class FarmSerializer(serializers.ModelSerializer):
+    """Serializer for farms: the name (required), the optional details, contact person and address.
+
+    `hasAgriParcel` lists the farm's parcels (read-only). New or changed phone numbers and VAT IDs are checked for
+    their format.
+    """
     # Only the name is required; the other details are optional (limits follow the Farm model).
     contactPerson = ContactPersonField(source='*', required=False)
     address = AddressField(source='*', required=False)
@@ -90,6 +102,7 @@ class FarmSerializer(serializers.ModelSerializer):
 
 
     class Meta:
+        """The model the serializer is built on and the fields it shows."""
         model = Farm
         fields = [
             'status', 'deleted_at', 'created_at', 'updated_at',
@@ -99,6 +112,7 @@ class FarmSerializer(serializers.ModelSerializer):
         ]
 
     def to_representation(self, instance):
+        """Replaces `id` with an `@id` URN and adds `@type` `Farm`."""
         representation = super().to_representation(instance)
 
         json_ld_representation = representation
@@ -114,6 +128,7 @@ class FarmSerializer(serializers.ModelSerializer):
         return self.instance is None or (value or '') != (getattr(self.instance, attr) or '').strip()
 
     def validate_telephone(self, value):
+        """Refuses a new or changed phone number in the wrong format (see telephone_problem); empty is allowed."""
         if value and self._is_new_or_changed('telephone', value):
             problem = telephone_problem(value)
             if problem:
@@ -121,6 +136,7 @@ class FarmSerializer(serializers.ModelSerializer):
         return value
 
     def validate_vatID(self, value):
+        """Refuses a new or changed VAT ID with anything but letters, digits, spaces, dots and dashes."""
         if value and self._is_new_or_changed('vat_id', value) and not VAT_ID_PATTERN.fullmatch(value):
             raise serializers.ValidationError("Use only letters, digits, spaces, dots and dashes.")
         return value
@@ -156,10 +172,11 @@ def boundary_problem(wkt):
 
 
 class GeometrySerializerField(serializers.Serializer):
+    """A parcel's boundary as a nested `Geometry` object holding WKT (`asWKT`)."""
     asWKT = serializers.CharField(source='geometry', allow_null=True)
 
     def to_representation(self, instance):
-
+        """Returns the boundary as a `Geometry` whose `@id` is a URN of the parcel's `geo_id`."""
         return {
             '@id': generate_urn('Geometry', obj_id=instance.geo_id),
             '@type': 'Geometry',
@@ -167,10 +184,12 @@ class GeometrySerializerField(serializers.Serializer):
         }
 
 class LocationSerializerField(serializers.Serializer):
+    """A parcel's location as a nested `Point` with `lat` and `long`, each checked against its range."""
     lat = serializers.DecimalField(source='latitude', max_digits=17, decimal_places=14, min_value=Decimal(-90), max_value=Decimal(90))
     long = serializers.DecimalField(source='longitude', max_digits=17, decimal_places=14, min_value=Decimal(-180), max_value=Decimal(180))
 
     def to_representation(self, instance):
+        """Returns the location as a `Point` whose `@id` is the parcel's `geo_id` as stored (not a URN)."""
         return {
             '@id': instance.geo_id,
             '@type': 'Point',
@@ -180,6 +199,10 @@ class LocationSerializerField(serializers.Serializer):
 
 
 class FarmParcelSerializer(serializers.ModelSerializer):
+    """Serializer for parcels: identifier, area, validity period, category, yes/no flags, boundary and location.
+
+    `farm` refers to the parcel's farm and the read-only `hasAgriCrop` lists its crops.
+    """
     # The validity period, region and toponym are optional, as in the model and Farm Calendar's own form.
     validFrom = serializers.DateTimeField(source='valid_from', required=False, allow_null=True)
     validTo = serializers.DateTimeField(source='valid_to', required=False, allow_null=True)
@@ -204,6 +227,7 @@ class FarmParcelSerializer(serializers.ModelSerializer):
     farm = URNRelatedField(class_names=['Farm'], queryset=Farm.objects.all())
 
     class Meta:
+        """The model the serializer is built on and the fields it shows."""
         model = FarmParcel
 
         fields = [
@@ -219,6 +243,10 @@ class FarmParcelSerializer(serializers.ModelSerializer):
         extra_kwargs = {'area': {'min_value': Decimal(0)}}
 
     def validate(self, attrs):
+        """Checks that a new or changed boundary is a valid polygon and that `validTo` isn't before `validFrom`.
+
+        Values saved earlier are left as they are, so older parcels can still be edited.
+        """
         # A new or changed boundary must be a valid polygon; one saved earlier is left as it is,
         # so older parcels can still be edited.
         geometry = attrs.get('geometry')
@@ -240,6 +268,7 @@ class FarmParcelSerializer(serializers.ModelSerializer):
         return attrs
 
     def to_representation(self, instance):
+        """Adds `@type` `Parcel` and an `@id` URN (`urn:farmcalendar:FarmParcel:<id>`) in place of `id`."""
         representation = super().to_representation(instance)
 
         json_ld_representation = {

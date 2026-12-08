@@ -1,3 +1,5 @@
+"""The farms page: list, add, edit and delete farms."""
+
 import json
 import logging
 
@@ -21,10 +23,15 @@ logger = logging.getLogger(__name__)
 
 @method_decorator(never_cache, name='dispatch')
 class FarmView(LoginRequiredMixin, TemplateView):
+    """The farms page: a table of the farms that are not deleted and a form to add or edit one.
+
+    Sign-in is required and the page is never cached.
+    """
     template_name = "farm_management/farm_master.html"
     success_url = reverse_lazy('farms')
 
     def get_context_data(self, **kwargs):
+        """Adds the farms that are not deleted as JSON, with their contact and address fields, to the page context."""
         context = super().get_context_data(**kwargs)
 
         farms = Farm.active_objects.all()
@@ -60,6 +67,7 @@ class FarmView(LoginRequiredMixin, TemplateView):
         return context
 
     def get(self, request, *_args, **kwargs):
+        """Shows the page with an empty form, or with the farm's form when the URL has its ID (404 if none exists)."""
         pk = self.kwargs.get('pk')
         # Determine if editing or creating a new Farm
         if pk:
@@ -86,6 +94,11 @@ class FarmView(LoginRequiredMixin, TemplateView):
         return render(request, self.template_name, context)
 
     def post(self, request, *_args, **kwargs):
+        """Adds or updates a farm from the form and redirects to the farms page with a success message.
+
+        An invalid form shows the page again with an error message. A validation, database or other error shows the page
+        with only an error message; database and unexpected errors are logged.
+        """
         pk = self.kwargs.get('pk')
         org_farm_name = None
         try:
@@ -131,6 +144,10 @@ class FarmView(LoginRequiredMixin, TemplateView):
             return render(request, self.template_name, {'error': error_message})
 
     def delete(self, request, *_args, **kwargs):
+        """Deletes the farm, and with it its parcels, from the database (not a soft delete); then go to the farms page.
+
+        An error shows the page with only an error message; database and unexpected errors are logged.
+        """
         # Handle DELETE requests to delete a Farm
         pk = kwargs.get('pk')
         try:

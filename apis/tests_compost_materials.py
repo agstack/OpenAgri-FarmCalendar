@@ -1,7 +1,7 @@
-"""
-Saving a compost addition's materials, through the API and through the web form: every material is stored once by
-name, new ones get their change history, and the quantities keep their order. The materials are now saved in a few
-queries instead of two per material.
+"""Saving a compost addition's materials, through the API and through the web form.
+
+Every material is stored once by name, new ones get their change history, and the quantities keep their order. The
+materials are saved in a few queries instead of two per material.
 """
 from django.conf import settings
 from django.db import connection

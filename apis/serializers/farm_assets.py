@@ -1,3 +1,5 @@
+"""API serializers for farm assets: generic assets, crops, animals and agricultural machines."""
+
 import datetime
 import uuid
 from decimal import Decimal
@@ -16,6 +18,10 @@ from farm_management.models import (
 
 
 class BaseFarmAssetSerializer(serializers.ModelSerializer):
+    """Base of the asset serializers: the parcel (`hasAgriParcel`) and three read-only times.
+
+    They are `dateCreated`, `dateModified` and `invalidatedAtTime` (when it was deleted).
+    """
     hasAgriParcel = URNRelatedField(
         source='parcel',
         class_names=['Parcel'],
@@ -26,6 +32,7 @@ class BaseFarmAssetSerializer(serializers.ModelSerializer):
     invalidatedAtTime = serializers.DateTimeField(source='deleted_at', read_only=True)
 
     def to_representation(self, instance):
+        """Replaces `id` with an `@id` URN named after the model class."""
         representation = super().to_representation(instance)
 
         json_ld_representation = {
@@ -37,8 +44,9 @@ class BaseFarmAssetSerializer(serializers.ModelSerializer):
 
 
 class GenericFarmAssetSerializer(BaseFarmAssetSerializer):
-
+    """Serializer for generic farm assets: name, description, status and parcel."""
     class Meta:
+        """The model the serializer is built on and the fields it shows."""
         model = GenericFarmAsset
         fields = [
             'status', 'invalidatedAtTime', 'dateCreated', 'dateModified',
@@ -47,6 +55,7 @@ class GenericFarmAssetSerializer(BaseFarmAssetSerializer):
         ]
 
     def to_representation(self, instance):
+        """Adds `@type` `FarmAsset` to the base output (the `@id` URN keeps the model name, GenericFarmAsset)."""
         representation = super().to_representation(instance)
 
         json_ld_representation = {
@@ -59,10 +68,12 @@ class GenericFarmAssetSerializer(BaseFarmAssetSerializer):
 
 
 class CropSpeciesSerializerField(serializers.Serializer):
+    """A crop's species and variety as a nested `CropType` object (`name`, `variety`)."""
     name = serializers.CharField(source='species', max_length=255)
     variety = serializers.CharField(max_length=255)
 
     def to_representation(self, instance):
+        """Returns the species and variety as a `CropType` with an `@id` URN derived from both."""
         variety = (getattr(instance, 'variety', '') or '')
         uuid_orig_str = "".join([
             getattr(instance, 'species', ''),
@@ -78,9 +89,14 @@ class CropSpeciesSerializerField(serializers.Serializer):
 
 
 class FarmCropSerializer(BaseFarmAssetSerializer):
+    """Serializer for crops: species and variety (`cropSpecies`), growth stage and crop coefficients.
+
+    The FAO-56 crop coefficients `kc_init`, `kc_mid` and `kc_end` lie between 0 and 2; each may be left empty.
+    """
     cropSpecies = CropSpeciesSerializerField(source='*')
 
     class Meta:
+        """The model the serializer is built on and the fields it shows."""
         model = FarmCrop
         fields = [
             'status', 'invalidatedAtTime', 'dateCreated', 'dateModified',
@@ -93,6 +109,7 @@ class FarmCropSerializer(BaseFarmAssetSerializer):
         extra_kwargs = {kc: {'min_value': Decimal(0), 'max_value': Decimal(2)} for kc in ('kc_init', 'kc_mid', 'kc_end')}
 
     def to_representation(self, instance):
+        """Adds `@type` `Crop` to the base output (the `@id` URN keeps the model name, FarmCrop)."""
         representation = super().to_representation(instance)
 
         json_ld_representation = {
@@ -104,18 +121,22 @@ class FarmCropSerializer(BaseFarmAssetSerializer):
 
 
 class FarmAnimalGroupSerializerField(serializers.Serializer):
+    """An animal's group as a nested `AnimalGroup` object with the group's name (`hasName`)."""
     # An empty name, or null for the whole group, takes the animal out of its group.
     hasName = serializers.CharField(source='animal_group', required=False, allow_blank=True, allow_null=True, max_length=255)
 
     def validate_empty_values(self, data):
+        """Accepts null for the whole object as no group, instead of refusing it."""
         if data is None:
             return (True, {'animal_group': None})
         return super().validate_empty_values(data)
 
     def validate_hasName(self, value):
+        """Stores an empty group name as None (no group)."""
         return value or None
 
     def to_representation(self, instance):
+        """Returns the group as an `AnimalGroup` with an `@id` URN derived from its name; empty without a group."""
         uuid_orig_str = getattr(instance, 'animal_group', '')
         if uuid_orig_str is None or uuid_orig_str == '':
             return {}
@@ -127,6 +148,7 @@ class FarmAnimalGroupSerializerField(serializers.Serializer):
         }
 
 class FarmAnimalSerializer(BaseFarmAssetSerializer):
+    """Serializer for animals: national ID, sex, castration, species, breed, birth date and group."""
     # Empty or null clears the national ID.
     nationalID = serializers.CharField(source='national_id', required=False, allow_blank=True, allow_null=True)
     birthdate = serializers.DateTimeField(source='birth_date')
@@ -134,6 +156,7 @@ class FarmAnimalSerializer(BaseFarmAssetSerializer):
     isCastrated = serializers.BooleanField(source='castrated', required=False)
 
     class Meta:
+        """The model the serializer is built on and the fields it shows."""
         model = FarmAnimal
         fields = [
             'id', 'nationalID', 'name', 'description',
@@ -143,9 +166,11 @@ class FarmAnimalSerializer(BaseFarmAssetSerializer):
         ]
 
     def validate_nationalID(self, value):
+        """Stores an empty national ID as None."""
         return value or None
 
     def validate_birthdate(self, value):
+        """Refuses a new or changed birth date in the future; up to five minutes ahead is allowed."""
         # A few minutes' leeway for clocks that differ; a birth date saved earlier is left as it is.
         changed = self.instance is None or value != self.instance.birth_date
         if value and changed and value > timezone.now() + datetime.timedelta(minutes=5):
@@ -153,6 +178,7 @@ class FarmAnimalSerializer(BaseFarmAssetSerializer):
         return value
 
     def to_representation(self, instance):
+        """Adds `@type` `Animal` to the base output (the `@id` URN keeps the model name, FarmAnimal)."""
         representation = super().to_representation(instance)
 
         json_ld_representation = {
@@ -164,7 +190,9 @@ class FarmAnimalSerializer(BaseFarmAssetSerializer):
 
 
 class AgriculturalMachineSerializer(BaseFarmAssetSerializer):
+    """Serializer for agricultural machines: purchase date, manufacturer, model, serial number and type."""
     class Meta:
+        """The model the serializer is built on and the fields it shows."""
         model = AgriculturalMachine
         fields = [
             'id', 'name', 'description',
@@ -175,6 +203,7 @@ class AgriculturalMachineSerializer(BaseFarmAssetSerializer):
         ]
 
     def validate_purchase_date(self, value):
+        """Refuses a new or changed purchase date after tomorrow (UTC), so that today anywhere is accepted."""
         # Compared with tomorrow in UTC, so "today" anywhere in the world is accepted; a date saved
         # earlier is left as it is.
         changed = self.instance is None or value != self.instance.purchase_date
@@ -183,6 +212,7 @@ class AgriculturalMachineSerializer(BaseFarmAssetSerializer):
         return value
 
     def to_representation(self, instance):
+        """Adds `@type` `AgriculturalMachine` to the base output."""
         representation = super().to_representation(instance)
 
         json_ld_representation = {

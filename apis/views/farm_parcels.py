@@ -1,3 +1,5 @@
+"""API viewsets for farms and parcels."""
+
 from rest_framework import permissions, viewsets
 from farm_management.models import (
     Farm,
@@ -12,9 +14,7 @@ from ..filters import FarmParcelFilter
 
 
 class FarmViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows Farm to be viewed or edited.
-    """
+    """API endpoint that allows Farm to be viewed or edited."""
     queryset = Farm.objects.all().prefetch_related('farm_parcels').order_by('-created_at')
     serializer_class = FarmSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -22,9 +22,7 @@ class FarmViewSet(viewsets.ModelViewSet):
 
 
 class FarmParcelViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows FarmParcel to be viewed or edited.
-    """
+    """API endpoint that allows FarmParcel to be viewed or edited."""
     queryset = FarmParcel.objects.all().prefetch_related('farmcrops').order_by('-created_at')
     serializer_class = FarmParcelSerializer
     permission_classes = [permissions.IsAuthenticated]

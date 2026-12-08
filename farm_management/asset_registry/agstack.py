@@ -1,3 +1,8 @@
+"""Client for the AgStack asset registry, which registers parcel boundaries and returns their geo IDs.
+
+Run directly, it registers a sample boundary and prints the geo ID.
+"""
+
 from urllib.parse import urljoin
 from django.conf import settings
 
@@ -8,9 +13,7 @@ AGSTACK_TIMEOUT_SECONDS = 30
 
 
 class AgstackClient:
-    """
-    A simple client for interacting with the AgStack API.
-    """
+    """A simple client for interacting with the AgStack API."""
 
     def __init__(self):
         self.asset_api_url = settings.AGSTACK_ASSET_REGISTY_API_URL
@@ -30,11 +33,17 @@ class AgstackClient:
         self.access_token = response.json()["access_token"]
 
     def _ensure_access_token(self):
-        """Make sure we have an access token before making API calls."""
+        """Makes sure we have an access token before making API calls."""
         if not self.access_token:
             self._login()
 
     def register_field_boundary(self, wkt_geometry):
+        """Registers a WKT boundary with AgStack and returns its geo ID.
+
+        Signs in first when there is no token yet; on a 401 reply or an "invalid token" message it signs in again and
+        retries once. The geo ID is the reply's "Geo Id", or else the first of its "matched geo ids"; a reply with
+        neither raises ValueError.
+        """
         self._ensure_access_token()
 
         headers = {

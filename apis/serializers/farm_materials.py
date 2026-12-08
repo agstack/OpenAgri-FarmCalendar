@@ -1,3 +1,5 @@
+"""API serializers for the fertiliser and pesticide catalogues."""
+
 import re
 from decimal import Decimal
 from rest_framework import serializers
@@ -13,7 +15,10 @@ from ..schemas import generate_urn
 
 
 class BaseTreatmentMaterialsSerializer(serializers.ModelSerializer):
+    """Base of the fertiliser and pesticide serializers: name, active substance, cost, target and dates.
 
+    Text lengths follow the model columns, the cost can't be negative and the dates are read-only.
+    """
     # Limits follow the model columns, so overlong text is refused instead of failing in the database.
     hasCommercialName = serializers.CharField(source='name', max_length=100)
     hasActiveSubstance = serializers.CharField(source='active_substance', max_length=255)
@@ -27,6 +32,7 @@ class BaseTreatmentMaterialsSerializer(serializers.ModelSerializer):
     invalidatedAtTime = serializers.DateTimeField(source='deleted_at', read_only=True)
 
     def to_representation(self, instance):
+        """Replaces `id` with an `@id` URN named after the model class."""
         representation = super().to_representation(instance)
 
         json_ld_representation = {
@@ -48,9 +54,11 @@ NPK_PROBLEM = "Use the N-P-K form, e.g. 15-2-15, optionally followed by other nu
 
 
 class FertilizerSerializer(BaseTreatmentMaterialsSerializer):
+    """Serializer for fertilisers: the common fields and the nutrient concentration in N-P-K form."""
     hasNutrientConcentration = serializers.CharField(source='nutrient_concentration', max_length=64)
 
     def validate_hasNutrientConcentration(self, value):
+        """Refuses a new or changed concentration not in N-P-K form, e.g. 15-2-15 or 15-2-15 + 10 SO3."""
         # Checked on create and when changed, so a fertiliser saved earlier in another form
         # (older versions stored a single number, e.g. "20.00") can still be edited.
         if (self.instance is None or value != self.instance.nutrient_concentration) and not NPK_PATTERN.fullmatch(value):
@@ -58,6 +66,7 @@ class FertilizerSerializer(BaseTreatmentMaterialsSerializer):
         return value
 
     class Meta:
+        """The model the serializer is built on and the fields it shows."""
         model = Fertilizer
         fields = [
             'id',
@@ -69,6 +78,7 @@ class FertilizerSerializer(BaseTreatmentMaterialsSerializer):
         ]
 
     def to_representation(self, instance):
+        """Adds `@type` `Fertilizer` to the base output."""
         representation = super().to_representation(instance)
         representation.update({'@type': 'Fertilizer'})
         json_ld_representation = representation
@@ -77,9 +87,11 @@ class FertilizerSerializer(BaseTreatmentMaterialsSerializer):
 
 
 class PesticideSerializer(BaseTreatmentMaterialsSerializer):
+    """Serializer for pesticides: the common fields and the pre-harvest interval in days."""
     # Days; the column is a 32-bit integer.
     hasPreharvestInterval = serializers.IntegerField(source='preharvest_interval', min_value=0, max_value=2147483647)
     class Meta:
+        """The model the serializer is built on and the fields it shows."""
         model = Pesticide
         fields = [
             'id',
@@ -91,6 +103,7 @@ class PesticideSerializer(BaseTreatmentMaterialsSerializer):
         ]
 
     def to_representation(self, instance):
+        """Adds `@type` `Pesticide` to the base output."""
         representation = super().to_representation(instance)
         representation.update({'@type': 'Pesticide'})
         json_ld_representation = representation

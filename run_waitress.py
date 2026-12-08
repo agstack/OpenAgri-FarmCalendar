@@ -1,4 +1,10 @@
 #!/usr/bin/env python
+"""Runs the Farm Calendar with the Waitress server; entrypoint.sh starts it.
+
+APP_HOST, APP_PORT and LOGGING_LEVEL set the address (default 0.0.0.0:8002) and the log level. The log goes to
+logs/waitress.log and Python warnings are ignored.
+"""
+
 import logging
 import warnings
 import os

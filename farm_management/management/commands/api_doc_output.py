@@ -1,3 +1,5 @@
+"""Management command that prints the content of API.md from the API schema file."""
+
 import os
 from yaml import load
 try:
@@ -18,10 +20,17 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 
 
 class Command(BaseCommand):
+    """Prints a Markdown outline of the API (endpoints, methods and parameters) for API.md."""
     help = "Output content for API.md with endpoints from Swagger's API schema."
 
 
     def parse_endpoints(self):
+        """Reads the API schema file and prints one Markdown section per endpoint.
+
+        Each section lists the methods with their operation names and parameters, followed by empty example blocks to
+        fill in by hand. Paths containing "schema" are skipped, a few parameters get fixed descriptions, and a missing
+        schema file raises CommandError.
+        """
         if not os.path.exists(settings.API_SCHEMA_FILE_PATH):
             raise CommandError(f'Missing API schema file used to register endpoints: {settings.API_SCHEMA_FILE_PATH}')
 
@@ -78,4 +87,5 @@ class Command(BaseCommand):
 
 
     def handle(self, *_args, **_options):
+        """Prints the Markdown for all endpoints in the API schema file."""
         self.parse_endpoints()

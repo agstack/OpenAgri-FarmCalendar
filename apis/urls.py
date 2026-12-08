@@ -1,3 +1,9 @@
+"""URL routes of the API under `api/<version>/`: the resources, compost sub-lists, bulk endpoint and schema.
+
+`api/` redirects to the current version. The irrigation, raw material, turning and observation lists are also served
+under `CompostOperations/<id>/`. The schema pages are the OpenAPI schema, Swagger UI and ReDoc.
+"""
+
 from django.urls import path, include
 from django.shortcuts import redirect
 from django.conf import settings

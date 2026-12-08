@@ -1,3 +1,5 @@
+"""Base models of the farm calendar: activity types, activities, observations and alerts."""
+
 import uuid
 import datetime
 from django.conf import settings
@@ -8,15 +10,13 @@ from django.core.validators import RegexValidator
 
 
 class FarmCalendarActivityType(models.Model):
-    """
-    This refers to a generic types of activity that is displayed on the farm calendar.
-    It is used to represent both observation types and operation types,
-    with a descrition of what is this type of activity, and the colors that should be used
-    to represent this in the calendar.
-    The list of default farm activity types is set on settings.DEFAULT_CALENDAR_ACTIVITY_TYPES.
-    These default types are main activity types (observations and operations) already identified
-    during development. However, the user may add their own generic activity type that is not
-    covered by the defaults.
+    """This refers to a generic types of activity that is displayed on the farm calendar.
+
+    It is used to represent both observation types and operation types, with a descrition of what is this type of
+    activity, and the colors that should be used to represent this in the calendar. The list of default farm activity
+    types is set on settings.DEFAULT_CALENDAR_ACTIVITY_TYPES. These default types are main activity types (observations
+    and operations) already identified during development. However, the user may add their own generic activity type
+    that is not covered by the defaults.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, db_index=True, editable=False, unique=True,
                           blank=False, null=False, verbose_name='ID')
@@ -40,6 +40,10 @@ class FarmCalendarActivityType(models.Model):
     )
 
     class ActivityCategoryChoices(models.TextChoices):
+        """Categories of activity type: activity, observation or alert.
+
+        For a type without a form of its own, the category decides which generic form the web pages use.
+        """
         ACTIVITY = 'activity', _('Activity')
         OBSERVATION = 'observation', _('Observation')
         ALERT = 'alert', _('Alert')
@@ -49,16 +53,18 @@ class FarmCalendarActivityType(models.Model):
 
 
     def __str__(self):
+        """Returns the type's name."""
         return self.name
 
 
 class FarmCalendarActivity(models.Model):
-    """
-    An occurrence of some farm activity on the calendar.
-    This will be the base for both the operations and observations, as in
-    how they are presented in a calendar and what type of activity (or event) this is about.
+    """An occurrence of some farm activity on the calendar.
+
+    This will be the base for both the operations and observations, as in how they are presented in a calendar and what
+    type of activity (or event) this is about.
     """
     class Meta:
+        """The names Django shows for this model, in the admin and in messages."""
         verbose_name = "Farm Activity"
         verbose_name_plural = "Farm Activities"
 
@@ -97,14 +103,15 @@ class FarmCalendarActivity(models.Model):
     )
 
     def __str__(self):
+        """Returns the title and the start date and time, e.g. "Irrigation (2026-05-01 08:00)"."""
         return f"{self.title} ({self.start_datetime.strftime('%Y-%m-%d %H:%M')})"
 
     @classmethod
     def built_in_activity_type(cls):
-        """
-        The type of a built-in activity (one with ACTIVITY_NAME). It is found by the fixed ID it has on
-        every installation (settings.DEFAULT_CALENDAR_ACTIVITY_TYPES, made by the initial_setup command),
-        not by its name, so that someone can rename it without the next activity making a second
+        """The type of a built-in activity (one with ACTIVITY_NAME).
+
+        It is found by the fixed ID it has on every installation (settings.DEFAULT_CALENDAR_ACTIVITY_TYPES, made by the
+        initial_setup command), not by its name, so that someone can rename it without the next activity making a second
         type with the old name.
         """
         defaults = next((values for values in settings.DEFAULT_CALENDAR_ACTIVITY_TYPES.values()
@@ -124,6 +131,11 @@ class FarmCalendarActivity(models.Model):
         return activity_type
 
     def save(self, *args, **kwargs):
+        """Fills in a missing activity type and title, then saves.
+
+        A built-in activity (one with ACTIVITY_NAME) gets its built-in type when none is set; an empty title
+        becomes the name of the activity type.
+        """
         # activity_type_id, as reading activity_type before one is set raises an error instead of giving None.
         if self.activity_type_id is None and self.ACTIVITY_NAME is not None:
             self.activity_type = self.built_in_activity_type()
@@ -135,9 +147,14 @@ class FarmCalendarActivity(models.Model):
 
 
 class Observation(FarmCalendarActivity):
+    """An observation on the calendar: the observed property, its value and unit, and optionally the sensor.
+
+    Base of the built-in observations; observation types without a model of their own are stored as this.
+    """
     sensor_id = models.CharField(_('Made By Sensor'), max_length=255, blank=True, null=True)
 
     class Meta:
+        """The names Django shows for this model, in the admin and in messages."""
         verbose_name = "Observation"
         verbose_name_plural = "Observations"
 
@@ -147,12 +164,18 @@ class Observation(FarmCalendarActivity):
 
 
 class Alert(FarmCalendarActivity):
+    """An alert on the calendar, with a severity from minor to critical.
+
+    Its parent_activity can point to the observation it relates to ("Related Observation" in the form).
+    """
     class Meta:
+        """The names Django shows for this model, in the admin and in messages."""
         verbose_name = "Alert"
         verbose_name_plural = "Alerts"
 
 
     class AlertSeverityChoices(models.TextChoices):
+        """Severity levels of an alert: minor, moderate, severe, major or critical."""
         MINOR = 'minor', _('Minor')
         MODERATE = 'moderate', _('Moderate')
         SEVERE = 'severe', _('Severe')
@@ -164,9 +187,11 @@ class Alert(FarmCalendarActivity):
 
 
 class BaseParcelAreaObservation(Observation):
+    """Abstract base for observations that cover an area; adds the area field."""
     area = models.DecimalField(_('Has Area'), max_digits=15, decimal_places=2, default=0.0)
 
     class Meta:
+        """Abstract, with the names Django shows for the observations built on it."""
         abstract = True
         verbose_name = "Base Parcel Area Observation"
         verbose_name_plural = "Base Parcel Area Observations"

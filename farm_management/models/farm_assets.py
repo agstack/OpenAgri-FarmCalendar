@@ -1,3 +1,5 @@
+"""Farm asset models: generic assets, crops, animals, machines and sensors."""
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -5,7 +7,12 @@ from .base import NamedHistoricalBaseModel
 
 
 class FarmAsset(NamedHistoricalBaseModel):
+    """Abstract base for things kept on a farm, with a description and an optional parcel.
+
+    Each asset type has its own table. Deleting the parcel leaves the asset without one.
+    """
     class Meta:
+        """Abstract: only the models built on it get a table."""
         # keep as abstract for now, maybe if we need to query
         # all assets in general, then it would make sense to have a
         # table for this model
@@ -17,7 +24,9 @@ class FarmAsset(NamedHistoricalBaseModel):
 
 
 class GenericFarmAsset(NamedHistoricalBaseModel):
+    """A farm asset of no specific type, with a description and an optional parcel."""
     class Meta:
+        """The names Django shows for this model, in the admin and in messages."""
         verbose_name = "Generic Farm Asset"
         verbose_name_plural = "Generic Farm Assets"
 
@@ -26,11 +35,14 @@ class GenericFarmAsset(NamedHistoricalBaseModel):
                                related_name="%(class)ss")
 
     def __str__(self):
+        """Returns the name."""
         return f"{self.name}"
 
 
 class FarmCrop(FarmAsset):
+    """A crop on a farm: species, variety, growth stage and the crop coefficients (Kc) used for irrigation."""
     class Meta:
+        """The names Django shows for this model, in the admin and in messages."""
         verbose_name = "Farm Crop"
         verbose_name_plural = "Farm Crops"
 
@@ -45,16 +57,23 @@ class FarmCrop(FarmAsset):
 
 
     def __str__(self):
+        """Returns the name, species, variety and growth stage, joined by " - "."""
         # kc_init, kc_mid, kc_end (initial/mid-season/end-season coefficients).
         return f"{self.name} - {self.species} - {self.variety} - {self.growth_stage}"
 
 
 class FarmAnimal(FarmAsset):
+    """A farm animal: national ID, species, breed, birth date, sex, animal group, entry and leaving dates.
+
+    The name is optional; the castration flag and the previous owner are recorded too.
+    """
     class Meta:
+        """The names Django shows for this model, in the admin and in messages."""
         verbose_name = "Farm Animal"
         verbose_name_plural = "Farm Animals"
 
     class SexChoices(models.IntegerChoices):
+        """Sex of an animal: not given, female or male."""
         NONE = 0, _('N/A')
         FEMALE = 1, _('Female')
         MALE = 2, _('Male')
@@ -72,6 +91,10 @@ class FarmAnimal(FarmAsset):
     previous_owner = models.CharField(max_length=255, null=True, blank=True)
 
     def __str__(self):
+        """Returns species and breed, with the group in brackets after them and the national ID and name before them.
+
+        Parts that are not set are left out.
+        """
         s = f"{self.species} - {self.breed}"
         if self.animal_group:
             s += f' ({self.animal_group})'
@@ -83,7 +106,13 @@ class FarmAnimal(FarmAsset):
 
 
 class AgriculturalMachine(FarmAsset):
+    """A farm machine: its type, manufacturer, model, serial number and purchase date, all optional.
+
+    Trailers and simple implements often have no model or serial number, and a second-hand machine's purchase date may
+    be unknown. The Weather service uses a drone's model to find its flight limits.
+    """
     class MachineType(models.TextChoices):
+        """Kinds of farm machine, from tractor to field robot; unspecified by default."""
         UNSPECIFIED = "unspecified", _("Unspecified")
         TRACTOR = "tractor", _("Tractor")
         HARVESTER = "harvester", _("Harvester")
@@ -110,6 +139,7 @@ class AgriculturalMachine(FarmAsset):
         OTHER = "other", _("Other")
 
     class Meta:
+        """The names Django shows for this model, in the admin and in messages."""
         verbose_name = "Farm Machine"
         verbose_name_plural = "Farm Machines"
 
@@ -128,13 +158,16 @@ class AgriculturalMachine(FarmAsset):
     )
 
     def __str__(self):
+        """Returns the name, machine type, manufacturer and model, joined by " - "."""
         return (
             f'{self.name} - {self.get_machine_type_display()} - '
             f'{self.manufacturer} - {self.model}'
         )
 
 class FarmSensor(FarmAsset):
+    """A sensor on a farm, with its sensor type and a public flag."""
     class Meta:
+        """The names Django shows for this model, in the admin and in messages."""
         verbose_name = "Farm Sensor"
         verbose_name_plural = "Farm Sensors"
 
@@ -142,5 +175,6 @@ class FarmSensor(FarmAsset):
     public = models.BooleanField(default=False)
 
     def __str__(self):
+        """Returns the name and sensor type."""
         return f'{self.name} - {self.sensor_type}'
 

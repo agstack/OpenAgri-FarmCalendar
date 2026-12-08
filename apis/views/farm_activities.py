@@ -1,3 +1,5 @@
+"""API viewsets for calendar activities and activity types, each list with its filters."""
+
 from rest_framework import permissions, viewsets
 
 from farm_activities.models import (
@@ -75,9 +77,7 @@ from ..filters import (
 
 
 class FarmCalendarActivityTypeViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows FarmCalendarActivityType to be viewed or edited.
-    """
+    """API endpoint that allows FarmCalendarActivityType to be viewed or edited."""
     queryset = FarmCalendarActivityType.objects.all().order_by('-name')
     serializer_class = FarmCalendarActivityTypeSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -85,9 +85,7 @@ class FarmCalendarActivityTypeViewSet(viewsets.ModelViewSet):
 
 
 class FarmCalendarActivityViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows FarmCalendarActivity to be viewed or edited.
-    """
+    """API endpoint that allows FarmCalendarActivity to be viewed or edited."""
     queryset = FarmCalendarActivity.objects.all().order_by('-start_datetime')
     serializer_class = FarmCalendarActivitySerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -96,9 +94,7 @@ class FarmCalendarActivityViewSet(viewsets.ModelViewSet):
 
 
 class AlertViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows Alert to be viewed or edited.
-    """
+    """API endpoint that allows Alert to be viewed or edited."""
     queryset = Alert.objects.all().order_by('-start_datetime')
     serializer_class = AlertSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -108,9 +104,7 @@ class AlertViewSet(viewsets.ModelViewSet):
 
 
 class FertilizationOperationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows FertilizationOperation to be viewed or edited.
-    """
+    """API endpoint that allows FertilizationOperation to be viewed or edited."""
     queryset = FertilizationOperation.objects.all().order_by('-start_datetime')
     serializer_class = FertilizationOperationSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -118,15 +112,14 @@ class FertilizationOperationViewSet(viewsets.ModelViewSet):
 
 
 class IrrigationOperationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows IrrigationOperation to be viewed or edited.
-    """
+    """API endpoint that allows IrrigationOperation to be viewed or edited."""
     queryset = IrrigationOperation.objects.all().order_by('-start_datetime')
     serializer_class = IrrigationOperationSerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_class = IrrigationOperationFilter
 
     def get_queryset(self):
+        """Returns all irrigation operations; under a compost operation's URL, only those that are part of it."""
         queryset = super().get_queryset()
         if self.kwargs.get('compost_operation_pk'):
             queryset = queryset.filter(parent_activity=self.kwargs['compost_operation_pk'])
@@ -134,9 +127,7 @@ class IrrigationOperationViewSet(viewsets.ModelViewSet):
 
 
 class CropProtectionOperationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows CropProtectionOperation to be viewed or edited.
-    """
+    """API endpoint that allows CropProtectionOperation to be viewed or edited."""
     queryset = CropProtectionOperation.objects.all().order_by('-start_datetime')
     serializer_class = CropProtectionOperationSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -144,15 +135,14 @@ class CropProtectionOperationViewSet(viewsets.ModelViewSet):
 
 
 class ObservationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows Observation to be viewed or edited.
-    """
+    """API endpoint that allows Observation to be viewed or edited."""
     queryset = Observation.objects.all().order_by('-start_datetime')
     serializer_class = ObservationSerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_class = ObservationFilter
 
     def get_queryset(self):
+        """Returns all observations; under a compost operation's URL, only those that are part of it."""
         queryset = super().get_queryset()
         if self.kwargs.get('compost_operation_pk'):
             queryset = queryset.filter(parent_activity=self.kwargs['compost_operation_pk'])
@@ -160,9 +150,7 @@ class ObservationViewSet(viewsets.ModelViewSet):
 
 
 class CropStressIndicatorObservationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows CropStressIndicator to be viewed or edited.
-    """
+    """API endpoint that allows CropStressIndicator to be viewed or edited."""
     queryset = CropStressIndicatorObservation.objects.all().order_by('-start_datetime')
     serializer_class = CropStressIndicatorObservationSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -170,9 +158,7 @@ class CropStressIndicatorObservationViewSet(viewsets.ModelViewSet):
 
 
 class CropGrowthStageObservationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows CropGrowthStageObservation to be viewed or edited.
-    """
+    """API endpoint that allows CropGrowthStageObservation to be viewed or edited."""
     queryset = CropGrowthStageObservation.objects.all().order_by('-start_datetime')
     serializer_class = CropGrowthStageObservationSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -180,9 +166,7 @@ class CropGrowthStageObservationViewSet(viewsets.ModelViewSet):
 
 
 class YieldPredictionObservationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows YieldPrediction to be viewed or edited.
-    """
+    """API endpoint that allows YieldPrediction to be viewed or edited."""
     queryset = YieldPredictionObservation.objects.all().order_by('-start_datetime')
     serializer_class = YieldPredictionObservationSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -190,9 +174,7 @@ class YieldPredictionObservationViewSet(viewsets.ModelViewSet):
 
 
 class DiseaseDetectionObservationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows DiseaseDetection to be viewed or edited.
-    """
+    """API endpoint that allows DiseaseDetection to be viewed or edited."""
     queryset = DiseaseDetectionObservation.objects.all().order_by('-start_datetime')
     serializer_class = DiseaseDetectionObservationSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -200,9 +182,7 @@ class DiseaseDetectionObservationViewSet(viewsets.ModelViewSet):
 
 
 class VigorEstimationObservationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows VigorEstimation to be viewed or edited.
-    """
+    """API endpoint that allows VigorEstimation to be viewed or edited."""
     queryset = VigorEstimationObservation.objects.all().order_by('-start_datetime')
     serializer_class = VigorEstimationObservationSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -210,9 +190,7 @@ class VigorEstimationObservationViewSet(viewsets.ModelViewSet):
 
 
 class SprayingRecommendationObservationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows SprayingRecommendation to be viewed or edited.
-    """
+    """API endpoint that allows SprayingRecommendation to be viewed or edited."""
     queryset = SprayingRecommendationObservation.objects.all().order_by('-start_datetime')
     serializer_class = SprayingRecommendationObservationSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -220,9 +198,7 @@ class SprayingRecommendationObservationViewSet(viewsets.ModelViewSet):
 
 
 class CompostOperationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows CompostOperation to be viewed or edited.
-    """
+    """API endpoint that allows CompostOperation to be viewed or edited."""
     queryset = CompostOperation.objects.all().prefetch_related('nested_activities').order_by('-start_datetime')
     serializer_class = CompostOperationSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -230,15 +206,14 @@ class CompostOperationViewSet(viewsets.ModelViewSet):
 
 
 class AddRawMaterialOperationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows AddRawMaterialOperation to be viewed or edited.
-    """
+    """API endpoint that allows AddRawMaterialOperation to be viewed or edited."""
     queryset = AddRawMaterialOperation.objects.all().order_by('-start_datetime')
     serializer_class = AddRawMaterialOperationSerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_class = AddRawMaterialOperationFilter
 
     def get_queryset(self):
+        """Returns all raw material additions; under a compost operation's URL, only those that are part of it."""
         queryset = super().get_queryset()
         if self.kwargs.get('compost_operation_pk'):
             queryset = queryset.filter(parent_activity=self.kwargs['compost_operation_pk'])
@@ -246,60 +221,49 @@ class AddRawMaterialOperationViewSet(viewsets.ModelViewSet):
 
 
 class CompostTurningOperationViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows CompostTurningOperation to be viewed or edited.
-    """
+    """API endpoint that allows CompostTurningOperation to be viewed or edited."""
     queryset = CompostTurningOperation.objects.all().order_by('-start_datetime')
     serializer_class = CompostTurningOperationSerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_class = CompostTurningOperationFilter
 
     def get_queryset(self):
+        """Returns all compost turning operations; under a compost operation's URL, only those that are part of it."""
         queryset = super().get_queryset()
         if self.kwargs.get('compost_operation_pk'):
             queryset = queryset.filter(parent_activity=self.kwargs['compost_operation_pk'])
         return queryset
 
 class AnimalActivityViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows AnimalActivity to be viewed or edited.
-    """
+    """API endpoint that allows AnimalActivity to be viewed or edited."""
     queryset = AnimalActivity.objects.all().order_by('-start_datetime')
     serializer_class = AnimalActivitySerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_class = AnimalActivityFilter
 
 class AnimalLactatingActivityViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows AnimalLactatingActivity to be viewed or edited.
-    """
+    """API endpoint that allows AnimalLactatingActivity to be viewed or edited."""
     queryset = AnimalLactatingActivity.objects.all().order_by('-start_datetime')
     serializer_class = AnimalLactatingActivitySerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_class = AnimalLactatingActivityFilter
 
 class CropPlantingActivityViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows CropPlantingActivity to be viewed or edited.
-    """
+    """API endpoint that allows CropPlantingActivity to be viewed or edited."""
     queryset = CropPlantingActivity.objects.all().order_by('-start_datetime')
     serializer_class = CropPlantingActivitySerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_class = CropPlantingActivityFilter
 
 class CropHarvestActivityViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows CropHarvestActivity to be viewed or edited.
-    """
+    """API endpoint that allows CropHarvestActivity to be viewed or edited."""
     queryset = CropHarvestActivity.objects.all().order_by('-start_datetime')
     serializer_class = CropHarvestActivitySerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_class = CropHarvestActivityFilter
 
 class StartCultivationActivityViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows StartCultivationActivity to be viewed or edited.
-    """
+    """API endpoint that allows StartCultivationActivity to be viewed or edited."""
     queryset = StartCultivationActivity.objects.all().order_by('-start_datetime')
     serializer_class = StartCultivationActivitySerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -307,9 +271,7 @@ class StartCultivationActivityViewSet(viewsets.ModelViewSet):
 
 
 class EndCultivationActivityViewSet(viewsets.ModelViewSet):
-    """
-    API endpoint that allows EndCultivationActivity to be viewed or edited.
-    """
+    """API endpoint that allows EndCultivationActivity to be viewed or edited."""
     queryset = EndCultivationActivity.objects.all().order_by('-start_datetime')
     serializer_class = EndCultivationActivitySerializer
     permission_classes = [permissions.IsAuthenticated]

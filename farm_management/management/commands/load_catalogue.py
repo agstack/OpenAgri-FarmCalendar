@@ -1,3 +1,5 @@
+"""Management command that loads the fertiliser and pesticide catalogue from the files in farm_management/data."""
+
 import csv
 import gzip
 import os
@@ -18,12 +20,22 @@ BATCH = 2000
 
 
 class Command(BaseCommand):
+    """Loads the fertiliser and pesticide catalogue (the Italian national registers) into empty tables.
+
+    Catalogue entries are told apart from products users add by their "n/d" price unit and target.
+    """
     help = "Load the fertiliser and pesticide catalogue into empty tables (nothing happens when registry entries exist)."
 
     def add_arguments(self, parser):
+        """Adds --force, which loads the catalogue even when catalogue entries exist."""
         parser.add_argument('--force', action='store_true', help='Load even when registry entries exist (existing ids are kept).')
 
     def handle(self, *_args, **options):
+        """Loads each catalogue file in batches of 2,000 rows, with the cost set to 0.
+
+        A model that already has catalogue entries is skipped unless --force is given, and a missing file gives a
+        warning and loads nothing. Rows whose ID already exists are left as they are.
+        """
         for model, file_name, extra_field, cast in CATALOGUE:
             label = model._meta.verbose_name_plural
             existing = model.objects.filter(**REGISTRY).count()

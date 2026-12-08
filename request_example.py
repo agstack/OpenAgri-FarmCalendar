@@ -1,4 +1,11 @@
 #!/usr/bin/env python
+"""Example of reading one farm parcel as JSON-LD from a Farm Calendar running on localhost:8002.
+
+The script signs its own JWT with the service's JWT_SIGNING_KEY (from farm_calendar.settings) for user ID 1, valid for a
+day, and sends it in the Authorization header; two flags in the script send it as a cookie or an auth_token query
+parameter instead. It prints the response and whether it is JSON-LD.
+"""
+
 from uuid import uuid4
 import os
 import jwt

@@ -1,3 +1,5 @@
+"""Farm and farm parcel models."""
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -6,6 +8,10 @@ from .validators import *
 
 
 class Farm(BaseModel):
+    """A farm: name, description, administrator, contact person, telephone, VAT ID and address.
+
+    active_objects leaves out soft-deleted farms.
+    """
     name = models.CharField(
         _('Farm Name'), max_length=255, unique=False,
         blank=False, null=False,
@@ -31,14 +37,21 @@ class Farm(BaseModel):
     active_objects = ActivePageManager()
 
     class Meta:
+        """The names Django shows for this model, in the admin and in messages."""
         verbose_name = "Farm"
         verbose_name_plural = "Farms"
 
     def __str__(self):
+        """Returns the farm name."""
         return f"{self.name}"
 
 class FarmParcel(BaseModel, LocationBaseModel):
+    """A parcel of land on a farm, with its type, validity period, area, location and boundary.
 
+    Flags mark nitro, Natura 2000 and PDOPG areas, irrigated land, cultivation in levels and ground slope. Saving sets
+    the geo ID from the geometry (see LocationBaseModel.save); active_objects leaves out soft-deleted parcels. Deleting
+    the farm deletes its parcels.
+    """
     identifier = models.CharField(max_length=255, unique=False, blank=False, null=False,
                                   validators=[])
     farm = models.ForeignKey(Farm, on_delete=models.CASCADE, blank=False, null=False,
@@ -65,9 +78,11 @@ class FarmParcel(BaseModel, LocationBaseModel):
     active_objects = ActivePageManager()
 
     class Meta:
+        """The names Django shows for this model, in the admin and in messages."""
         verbose_name = "Farm Parcel"
         verbose_name_plural = "Farm Parcels"
 
     def __str__(self):
+        """Returns the farm, the parcel identifier and the parcel type in brackets."""
         return f"{self.farm} - {self.identifier} - ({self.parcel_type})"
 

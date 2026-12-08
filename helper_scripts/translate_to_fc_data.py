@@ -1,4 +1,11 @@
 #!/usr/bin/env python
+"""Converts a milk-recording CSV into the JSON body of the Farm Calendar's bulk lactation endpoint.
+
+Usage: translate_to_fc_data.py <input_csv> <output_json>. The CSV is pipe-separated with one row per milk test; see
+translate_csv_into_bulk_data for the columns. The output is ready for /api/v1/bulk/animal-lactating-activities/ (see
+bulk_request_example.py).
+"""
+
 import csv
 from datetime import datetime
 import json
@@ -9,8 +16,7 @@ LACTATING_ACTIVITY_TYPE_ID = '00000000-0000-0000-0000-000000000014'
 
 
 def translate_csv_into_bulk_data(csv_file_path: str) -> List[Dict[str, Any]]:
-    """
-    Read CSV file and transform into bulk API format.
+    """Read CSV file and transform into bulk API format.
 
     Each row represents an activity for an animal. Multiple rows can reference the same animal.
     Animals are grouped by their CIA (national ID).
@@ -42,7 +48,6 @@ def translate_csv_into_bulk_data(csv_file_path: str) -> List[Dict[str, Any]]:
     Returns:
         List of dictionaries in bulk API format
     """
-
     # Dictionary to store animals and their activities
     # Key: CIA (national ID), Value: {'animal': animal_data, 'activities': []}
     animals_dict = {}
@@ -144,6 +149,7 @@ def translate_csv_into_bulk_data(csv_file_path: str) -> List[Dict[str, Any]]:
     return bulk_data
 
 def save_bulk_data_as_json(bulk_data, json_path):
+    """Writes the bulk data to a JSON file and prints where it was saved."""
     with open(json_path, 'w') as f:
         json.dump(bulk_data, f, indent=4)
         print(f'Saved to file: "{json_path}" .')

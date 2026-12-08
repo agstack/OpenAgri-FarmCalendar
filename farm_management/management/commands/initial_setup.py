@@ -1,3 +1,5 @@
+"""Management command that prepares the database and static files before the service starts."""
+
 import logging
 import uuid
 
@@ -17,10 +19,14 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 
 
 class Command(BaseCommand):
+    """Prepares the service before it starts; entrypoint.sh runs it at every container start.
+
+    Modelled on GateKeeper's command of the same name.
+    """
     help = "Initial setup command, based on the same one in gatekeeper's command"
 
-    # Check if there is any existing data for AdminMenuMaster or FarmCalendarActivityType
     def check_for_initial_data(self):
+        """Returns True when the activity type table is empty or a default activity type is missing, otherwise None."""
         if not FarmCalendarActivityType.objects.exists():
             return True
 
@@ -31,6 +37,10 @@ class Command(BaseCommand):
             return True
 
     def setup_initial_data(self):
+        """Creates or updates every activity type in DEFAULT_CALENDAR_ACTIVITY_TYPES under its fixed ID.
+
+        The built_in_class entry of the settings is not stored.
+        """
         # Populate FarmCalendarActivityType
         self.stdout.write(self.style.SUCCESS('Setting up FarmCalendarActivityType data...'))
         for def_operation_type in settings.DEFAULT_CALENDAR_ACTIVITY_TYPES.values():
@@ -39,8 +49,8 @@ class Command(BaseCommand):
             defaults = {k: v for k, v in def_operation_type.items() if k != 'built_in_class'}
             FarmCalendarActivityType.objects.update_or_create(id=pk, defaults=defaults)
 
-    # Check for pending migrations
     def check_pending_migrations(self):
+        """Returns True when a database lacks the latest migration of any app, and prints which ones."""
         for connection in connections.all():
             executor = MigrationExecutor(connection)
             targets = executor.loader.graph.leaf_nodes()
@@ -58,6 +68,11 @@ class Command(BaseCommand):
         return False
 
     def handle(self, *_args, **_options):
+        """Runs pending migrations, collects static files, sets up the default activity types and loads the catalogue.
+
+        The activity types are written only when one is missing, and the fertiliser and pesticide catalogue only into
+        tables that do not have it yet (see load_catalogue).
+        """
         # Check for migration changes
         self.stdout.write(self.style.SUCCESS('Checking for migration changes...'))
         logger.info('Checking for migration changes...')
