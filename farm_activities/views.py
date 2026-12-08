@@ -208,13 +208,13 @@ class FarmCalendarActivityEdit(LoginRequiredMixin, View):
         return render(request, self.template_name, context=context)
 
     def post(self, request, pk):
-        """Saves the changes to the activity and redirects to the calendar when the form is valid."""
+        """Saves the changes and redirects to the calendar; an invalid form is shown again with its errors."""
         main_object, GenericActivityForm = self.get_specific_activity_object_and_form(pk)
         form = GenericActivityForm(request.POST, instance=main_object)
         if form.is_valid():
             form.save()
             return redirect('calendar')
-        delete_url = self.get_asset_delete_api_url(main_object.Meta.model_name, pk)
+        delete_url = self.get_asset_delete_api_url(main_object._meta.model_name, pk)
         context = {
             'form': form,
             'is_edit': True,
@@ -223,10 +223,10 @@ class FarmCalendarActivityEdit(LoginRequiredMixin, View):
         return render(request, self.template_name, context=context)
 
 
-class FarmCalendarActivityAutocomplete(View):
+class FarmCalendarActivityAutocomplete(LoginRequiredMixin, View):
     """Activity search for the "Part of Activity" field of the activity form (activities-autocomplete/).
 
-    Unlike the other views here, it does not require the user to be signed in.
+    Sign-in is required, as for the other views here.
     """
     def get(self, request, *_args, **_kwargs):
         """Returns, as JSON, the ID and text of the activities whose title and start contain every word of term.

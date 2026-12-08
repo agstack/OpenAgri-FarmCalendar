@@ -3,7 +3,7 @@
 # views/bulk_actions.py
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import permissions, status
 from django.db import transaction
 from drf_spectacular.utils import extend_schema, OpenApiResponse
 from rest_framework import serializers
@@ -20,6 +20,8 @@ class BulkAnimalActivityItemSerializer(serializers.Serializer):
 
 class BulkAnimalLactatingActivitiesView(APIView):
     """Endpoint `bulk/animal-lactating-activities/`: creates animals and their lactation records in one go."""
+
+    permission_classes = [permissions.IsAuthenticated]
 
     @extend_schema(
         request=BulkAnimalActivityItemSerializer(many=True),
@@ -48,7 +50,8 @@ class BulkAnimalLactatingActivitiesView(APIView):
     def post(self, request, version=None):  # noqa: ARG002 - DRF passes the URL's version by name
         """Creates the animals and their lactating activities in one transaction; an invalid item saves nothing.
 
-        The first stored animal with the item's `nationalID` is used instead of creating a new one. An activity with
+        The first stored animal with the item's `nationalID` is used instead of creating a new one; an item without a
+        `nationalID` always gets a new animal. Sign-in is required. An activity with
         the same animal, activity type, start time and title as a stored one is skipped and left out of the response.
         Responds 201 with each animal and the activities created.
         """
@@ -59,7 +62,8 @@ class BulkAnimalLactatingActivitiesView(APIView):
             national_id = item['animal'].get('nationalID')
             created_activities = []
 
-            animal = FarmAnimal.objects.filter(national_id=national_id).first()
+            # Without a national ID, looking one up would find any animal that has none.
+            animal = FarmAnimal.objects.filter(national_id=national_id).first() if national_id else None
 
             if animal:
                 # Use existing animal

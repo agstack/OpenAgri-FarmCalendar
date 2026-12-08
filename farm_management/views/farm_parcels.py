@@ -46,10 +46,10 @@ class FarmParcelView(LoginRequiredMixin, TemplateView):
             *farm_parcel_fields,
             farm_name=F('farm__name'),  # Related field from FarmMaster
                 )
+        # Each parcel's own latitude and longitude (pairing it with a second, unordered query could mix them up).
         farm_parcels_with_coordinates = [
-            {**parcel, "coordinates": f"{parcel_obj.latitude}, {parcel_obj.longitude}"}
-            for parcel, parcel_obj in zip(farm_parcels,
-                                          FarmParcel.objects.filter(pk__in=[p['pk'] for p in farm_parcels]))
+            {**parcel, "coordinates": f"{parcel['latitude']}, {parcel['longitude']}"}
+            for parcel in farm_parcels
         ]
 
         context["farm_parcels"] = json.dumps(list(farm_parcels_with_coordinates), cls=DjangoJSONEncoder)

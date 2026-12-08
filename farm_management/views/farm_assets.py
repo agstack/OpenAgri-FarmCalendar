@@ -101,8 +101,8 @@ class BaseFarmAssetListManagementView(LoginRequiredMixin, ListView, FormMixin):
         return super().render_to_response(context, **response_kwargs)
 
 
-class BaseFarmAssetUpdateView(UpdateView):
-    """Base for the page that edits one farm asset; saving redirects to success_url."""
+class BaseFarmAssetUpdateView(LoginRequiredMixin, UpdateView):
+    """Base for the page that edits one farm asset; sign-in is required and saving redirects to success_url."""
     model = None
     form_class = None
     template_name = 'farm_management/farm_assets/farm_crops.html'
@@ -192,8 +192,8 @@ class AgriculturalMachineListView(BaseFarmAssetListManagementView):
     datatable_fields = ['name', 'model', 'parcel', ]
 
 
-class AnimalGroupAutocomplete(View):
-    """Suggestions for the animal group field of the animal form."""
+class AnimalGroupAutocomplete(LoginRequiredMixin, View):
+    """Suggestions for the animal group field of the animal form; sign-in is required."""
     def get(self, request, *_args, **_kwargs):
         """Returns as JSON the distinct animal group names that contain the "term" parameter, ignoring case.
 

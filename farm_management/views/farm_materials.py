@@ -81,8 +81,8 @@ class BaseTreatmentMaterialsListManagementView(LoginRequiredMixin, FormMixin, Li
         return super().render_to_response(context, **response_kwargs)
 
 
-class BaseTreatmentMaterialUpdateView(UpdateView):
-    """Base for the page that edits one treatment material; saving redirects to success_url."""
+class BaseTreatmentMaterialUpdateView(LoginRequiredMixin, UpdateView):
+    """Base for the page that edits one treatment material; sign-in is required and saving redirects to success_url."""
     model = None
     form_class = None
     template_name = 'farm_management/farm_materials/treatment_materials.html'
