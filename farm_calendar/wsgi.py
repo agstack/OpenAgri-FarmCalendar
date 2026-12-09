@@ -1,5 +1,4 @@
-"""
-WSGI config for openagri_farm_calendar project.
+"""WSGI config for openagri_farm_calendar project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 

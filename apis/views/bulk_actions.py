@@ -1,24 +1,27 @@
+"""Bulk API endpoint that creates animals and their lactation records in one request."""
+
 # views/bulk_actions.py
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import permissions, status
 from django.db import transaction
-from drf_spectacular.utils import extend_schema, OpenApiExample, OpenApiResponse, inline_serializer
-from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema, OpenApiResponse
 from rest_framework import serializers
 
 from farm_management.models import FarmAnimal
-from farm_activities.models import AnimalLactatingActivity
 from ..serializers import FarmAnimalSerializer, AnimalLactatingActivitySerializer
 
 
-# Define inline serializer for the bulk request/response
 class BulkAnimalActivityItemSerializer(serializers.Serializer):
+    """One item of the bulk request and response: an animal and its lactating activities."""
     animal = FarmAnimalSerializer()
     activities = AnimalLactatingActivitySerializer(many=True)
 
 
 class BulkAnimalLactatingActivitiesView(APIView):
+    """Endpoint `bulk/animal-lactating-activities/`: creates animals and their lactation records in one go."""
+
+    permission_classes = [permissions.IsAuthenticated]
 
     @extend_schema(
         request=BulkAnimalActivityItemSerializer(many=True),
@@ -44,7 +47,14 @@ class BulkAnimalLactatingActivitiesView(APIView):
         tags=['bulk']
     )
     @transaction.atomic
-    def post(self, request, version=None):
+    def post(self, request, version=None):  # noqa: ARG002 - DRF passes the URL's version by name
+        """Creates the animals and their lactating activities in one transaction; an invalid item saves nothing.
+
+        The first stored animal with the item's `nationalID` is used instead of creating a new one; an item without a
+        `nationalID` always gets a new animal. Sign-in is required. An activity with
+        the same animal, activity type, start time and title as a stored one is skipped and left out of the response.
+        Responds 201 with each animal and the activities created.
+        """
         results = []
 
         for item in request.data:
@@ -52,7 +62,8 @@ class BulkAnimalLactatingActivitiesView(APIView):
             national_id = item['animal'].get('nationalID')
             created_activities = []
 
-            animal = FarmAnimal.objects.filter(national_id=national_id).first()
+            # Without a national ID, looking one up would find any animal that has none.
+            animal = FarmAnimal.objects.filter(national_id=national_id).first() if national_id else None
 
             if animal:
                 # Use existing animal

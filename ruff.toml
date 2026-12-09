@@ -1,0 +1,19 @@
+# Code checks for Farm Calendar, run on every push by .github/workflows/tests.yml.
+# Check locally with: ruff check .
+target-version = "py312"
+# Django writes the migrations; the static folders hold third-party files.
+extend-exclude = ["migrations", "static", "static_root"]
+
+[lint]
+# Ruff's default rule set (syntax errors, undefined or unused names and similar mistakes), plus: whitespace, lines
+# of at most 120 characters, a time limit on every outgoing request, and errors passed on with their cause.
+select = ["E4", "E5", "E7", "E9", "F", "W", "S113", "B904"]
+
+[lint.pycodestyle]
+max-line-length = 120
+
+[lint.per-file-ignores]
+# The packages gather the names of their modules with `from .module import *`.
+"__init__.py" = ["F401", "F403", "F405"]
+"tests.py" = ["E501"]
+"tests_*.py" = ["E501"]

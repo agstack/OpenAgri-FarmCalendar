@@ -1,15 +1,15 @@
+"""Management command that prints the content of API.md from the API schema file."""
+
 import os
-import json
-from yaml import load, dump
+from yaml import load
 try:
-    from yaml import CLoader as Loader, CDumper as Dumper
+    from yaml import CLoader as Loader
 except ImportError:
-    from yaml import Loader, Dumper
+    from yaml import Loader
 
 import logging
 
-from django.core.management.base import BaseCommand
-from django.db import connections
+from django.core.management.base import BaseCommand, CommandError
 from django.conf import settings
 
 
@@ -20,12 +20,19 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 
 
 class Command(BaseCommand):
+    """Prints a Markdown outline of the API (endpoints, methods and parameters) for API.md."""
     help = "Output content for API.md with endpoints from Swagger's API schema."
 
 
     def parse_endpoints(self):
+        """Reads the API schema file and prints one Markdown section per endpoint.
+
+        Each section lists the methods with their operation names and parameters, followed by empty example blocks to
+        fill in by hand. Paths containing "schema" are skipped, a few parameters get fixed descriptions, and a missing
+        schema file raises CommandError.
+        """
         if not os.path.exists(settings.API_SCHEMA_FILE_PATH):
-            raise Exception(f'Missing API schema file used to register endpoints: {settings.API_SCHEMA_FILE_PATH}')
+            raise CommandError(f'Missing API schema file used to register endpoints: {settings.API_SCHEMA_FILE_PATH}')
 
         schema = None
         with open(settings.API_SCHEMA_FILE_PATH, 'r') as file:
@@ -43,7 +50,7 @@ class Command(BaseCommand):
                 self.stdout.write(f'Endpoint operation description: {operation_id_str.capitalize()}.')
 
                 if 'parameters' in method_data:
-                    self.stdout.write(f'\n### Parameters\n\n')
+                    self.stdout.write('\n### Parameters\n\n')
                     for param_data in method_data["parameters"]:
                         param = param_data['name']
                         schema_type = param_data['schema']['type']
@@ -65,19 +72,20 @@ class Command(BaseCommand):
                         self.stdout.write(f' * {param_str} ({schema_type}){required_str}: {param_desc}.')
 
 
-            self.stdout.write(f'\n## Example Response (GET/DELETE)\n\n')
+            self.stdout.write('\n## Example Response (GET/DELETE)\n\n')
             self.stdout.write((
-                f'```json\n'
-                f'\n```'
+                '```json\n'
+                '\n```'
             ))
-            self.stdout.write(f'\n## Example Request/Response (POST/PUT/PATCH)\n\n')
+            self.stdout.write('\n## Example Request/Response (POST/PUT/PATCH)\n\n')
             self.stdout.write((
-                f'```json\n'
-                f'\n```'
+                '```json\n'
+                '\n```'
             ))
 
 
 
 
-    def handle(self, *args, **options):
-        endpoints = self.parse_endpoints()
+    def handle(self, *_args, **_options):
+        """Prints the Markdown for all endpoints in the API schema file."""
+        self.parse_endpoints()

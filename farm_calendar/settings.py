@@ -1,8 +1,14 @@
-import json
+"""Django settings of the Farm Calendar service.
+
+Most values are read from environment variables (or a .env file) through python-decouple: security and
+allowed hosts, the GateKeeper connection, the AgStack asset registry, the Reporting service, JWT sign-in,
+the REST API and its OCSM JSON-LD context, and the database. The file also defines the built-in calendar
+activity types (DEFAULT_CALENDAR_ACTIVITY_TYPES) with their fixed IDs and colours.
+"""
+
 import os
 from pathlib import Path
 
-from django.core.exceptions import ImproperlyConfigured
 from django.contrib.messages import constants as messages
 
 
@@ -22,7 +28,8 @@ SECRET_KEY = config('DJANGO_SECRET_KEY')
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Debug mode shows tracebacks, settings and every URL on error pages, so it is off unless asked for.
+DEBUG = config('DJANGO_DEBUG', default=False, cast=bool)
 
 
 ALLOWED_HOSTS = ['.localhost', '127.0.0.1', '[::1]']
@@ -33,6 +40,11 @@ if EXTRA_ALLOWED_HOSTS is not None:
     ALLOWED_HOSTS.extend(EXTRA_ALLOWED_HOSTS)
 
 def default_crsf_from_allowed_host_format(host_list):
+    """Builds the default CSRF_TRUSTED_ORIGINS from the allowed hosts, as a comma-separated string.
+
+    Each host gives an http:// and an https:// origin; a host starting with a dot becomes a wildcard
+    (*.example.org), and IPv6 addresses in brackets are skipped.
+    """
     crsf_host_format = []
     for host in host_list:
         if host.startswith('['):
@@ -44,7 +56,8 @@ def default_crsf_from_allowed_host_format(host_list):
         crsf_host_format.append(f'https://{crsf_host}')
     return ','.join(crsf_host_format)
 
-CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', cast=Csv(), default=default_crsf_from_allowed_host_format(ALLOWED_HOSTS))
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', cast=Csv(),
+                              default=default_crsf_from_allowed_host_format(ALLOWED_HOSTS))
 
 APP_PORT = config('APP_PORT', default='8002')
 
@@ -92,14 +105,22 @@ GATEKEEPER_API_LOGIN_URL = None
 GATEKEEPER_ENDPOINT_REG_URL = None
 FARMCALENDAR_GATEKEEPER_USER = None
 FARMCALENDAR_GATEKEEPER_PASSWORD = None
+# Where this service reaches the Gatekeeper inside the deployment (the public GATEKEEPER_LOGIN_URL is for browsers).
+GATEKEEPER_INTERNAL_URL = config('GATEKEEPER_INTERNAL_URL', default='http://gatekeeper:8001/')
 if GATEKEEPER_LOGIN_URL is not None:
-    GATEKEEPER_API_LOGIN_URL = config('GATEKEEPER_API_LOGIN_URL')
-    GATEKEEPER_ENDPOINT_REG_URL = config('GATEKEEPER_ENDPOINT_REG_URL')
+    GATEKEEPER_API_LOGIN_URL = config('GATEKEEPER_API_LOGIN_URL', default=f'{GATEKEEPER_INTERNAL_URL}api/login/')
+    GATEKEEPER_ENDPOINT_REG_URL = config('GATEKEEPER_ENDPOINT_REG_URL',
+                                         default=f'{GATEKEEPER_INTERNAL_URL}api/register_service/')
 
     FARMCALENDAR_GATEKEEPER_USER = config('FARMCALENDAR_GATEKEEPER_USER')
     FARMCALENDAR_GATEKEEPER_PASSWORD = config('FARMCALENDAR_GATEKEEPER_PASSWORD')
 
-none_if_empty_cast = lambda x: None if x == '' else x
+
+def none_if_empty_cast(value):
+    """Reads an empty setting as None."""
+    return None if value == '' else value
+
+
 AGSTACK_ASSET_REGISTY_API_URL = config('AGSTACK_ASSET_REGISTY_API_URL', default=None, cast=none_if_empty_cast)
 
 AGSTACK_USER = None
@@ -112,13 +133,14 @@ if AGSTACK_ASSET_REGISTY_API_URL is not None:
     AGSTACK_PASS = config('AGSTACK_PASS')
 
     AGSTACK_ENDPOINTS = {
-        'register_field_boundary': config('AGSTACK_ENDPOINT_REGISTER_FIELD_BOUNDARY', default='/register-field-boundary'),
+        'register_field_boundary': config('AGSTACK_ENDPOINT_REGISTER_FIELD_BOUNDARY',
+                                          default='/register-field-boundary'),
         'login': config('AGSTACK_ENDPOINT_LOGIN', default='/users/login'),
     }
 
 
 
-REPORTING_API_ROOT = config('REPORTING_API_ROOT', default='http://localhost:8011/api/v1/')
+REPORTING_API_ROOT = config('REPORTING_API_ROOT', default='http://reporting:8006/api/v1/')
 DISABLE_REPORTING = config('DISABLE_REPORTING', default=False, cast=bool)
 if not DISABLE_REPORTING :
     REPORTING_ENDPOINTS = {
@@ -142,8 +164,6 @@ CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap4"
 
 CRISPY_TEMPLATE_PACK = "bootstrap4"
 
-# AUTH_USER_MODEL = "harvesthand.DefaultAuthUserExtend"
-
 # https://docs.djangoproject.com/en/dev/ref/settings/#login-redirect-url
 LOGIN_REDIRECT_URL = "calendar"
 
@@ -156,16 +176,10 @@ JWT_ALG = 'HS256'
 
 # for HMAC this is the same as the verifying key
 JWT_SIGNING_KEY = config('JWT_SIGNING_KEY')
-JWT_COOKIE_NAME = config('JWT_COOKIE_NAME')
+JWT_COOKIE_NAME = config('JWT_COOKIE_NAME', default='OpenAgriAuth')
 JWT_LOCAL_USER_ID_FIELD = config('JWT_LOCAL_USER_ID_FIELD', default='username')
 AUTO_CREATE_AUTH_USER = config('AUTO_CREATE_AUTH_USER', default=True, cast=bool)
 POST_AUTH_TOKEN_ATTRIBUTE = config('POST_AUTH_TOKEN_ATTRIBUTE', default='access_token')
-
-#lets igore RSA-based signing for now...
-# with open(str(BASE_DIR / 'public.pem'), 'r') as f:
-#     JWT_PUBLIC_KEY = f.read()
-# with open(str(BASE_DIR / 'private.pem'), 'r') as f:
-#     JWT_PRIVATE_KEY = f.read()
 
 DEFAULT_API_VERSION = config('DEFAULT_API_VERSION', default='1.0.0')
 SHORT_API_VERSION = f'v{DEFAULT_API_VERSION.split(".")[0]}'
@@ -178,7 +192,6 @@ REST_FRAMEWORK = {
     'ALLOWED_VERSIONS': ['v1',],
     'VERSION_PARAM': 'version',
     'DEFAULT_PAGINATION_CLASS': None,
-    # 'PAGE_SIZE': 99999999,
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 
     'DEFAULT_RENDERER_CLASSES': [
@@ -216,15 +229,12 @@ DEFAULT_OCSM_JSONLD_CONTEXT_FILE = (
 
 OCSM_JSONLD_CONTEXT_FILE = config('OCSM_JSONLD_CONTEXT_FILE', default=DEFAULT_OCSM_JSONLD_CONTEXT_FILE)
 
-# with open(OCSM_JSONLD_CONTEXT_FILE, 'r') as f:
-#     OCSM_JSONLD_CONTEXT = json.load(f)
-
 # leave like this for now, it keeps response small and I dont really have
 # full knowledge what I can add/remove from the full context
 OCSM_JSONLD_CONTEXT  = {
-  	"@context": [
-	  	"https://w3id.org/ocsm/main-context.jsonld"
-   	]
+    "@context": [
+        "https://w3id.org/ocsm/main-context.jsonld"
+    ]
 }
 
 SITE_ID = 1
@@ -315,7 +325,6 @@ MESSAGE_TAGS = {
 LANGUAGE_CODE = 'en-gb'
 
 TIME_ZONE = 'UTC'
-# TIME_ZONE = 'Europe/Amsterdam'
 
 USE_L10N = True
 USE_I18N = True
@@ -363,8 +372,8 @@ DEFAULT_CALENDAR_ACTIVITY_TYPES = {
         'built_in_class': 'farm_activities.IrrigationOperation',
     },
     'crop_protection':{
-        'name': 'Pesticides',
-        'description': 'Pesticide application',
+        'name': 'Crop Protection',
+        'description': 'Crop Protection application',
         'background_color': '#C5E1A5',
         'border_color': '#8E7F2F',
         'text_color': '#4E342E',
@@ -481,5 +490,45 @@ DEFAULT_CALENDAR_ACTIVITY_TYPES = {
         'category': 'activity',
         'id': '00000000-0000-0000-0000-000000000014',
         'built_in_class': 'farm_activities.AnimalLactatingActivity',
-    }
+    },
+    'crop_planting': {
+        'name': 'Crop Planting',
+        'description': 'Crop planting activity',
+        'background_color': "#DFF2D8",
+        'border_color': "#3B7D23",
+        'text_color': "#1E3A14",
+        'category': 'activity',
+        'id': '00000000-0000-0000-0000-000000000015',
+        'built_in_class': 'farm_activities.CropPlantingActivity',
+    },
+    'crop_harvest': {
+        'name': 'Crop Harvest',
+        'description': 'Crop harvest activity',
+        'background_color': "#FFDDB0",
+        'border_color': "#D2691E",
+        'text_color': "#4A2306",
+        'category': 'activity',
+        'id': '00000000-0000-0000-0000-000000000016',
+        'built_in_class': 'farm_activities.CropHarvestActivity',
+    },
+    'start_cultivation': {
+        'name': 'Start Cultivation',
+        'description': 'Start of a crop cultivation cycle',
+        'background_color': "#D6EAF8",
+        'border_color': "#2E86C1",
+        'text_color': "#12304A",
+        'category': 'activity',
+        'id': '00000000-0000-0000-0000-000000000017',
+        'built_in_class': 'farm_activities.StartCultivationActivity',
+    },
+    'end_cultivation': {
+        'name': 'End Cultivation',
+        'description': 'End of a crop cultivation cycle',
+        'background_color': "#AED6F1",
+        'border_color': "#1B4F72",
+        'text_color': "#0B2233",
+        'category': 'activity',
+        'id': '00000000-0000-0000-0000-000000000018',
+        'built_in_class': 'farm_activities.EndCultivationActivity',
+    },
 }

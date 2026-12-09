@@ -1,3 +1,5 @@
+"""Start page, sign-in and sign-out views of the web interface."""
+
 from urllib.parse import urlencode
 
 from django.conf import settings
@@ -9,14 +11,23 @@ from django.shortcuts import render, redirect
 
 import requests
 
-from farm_calendar.utils.jwt_utils import get_user_id_from_token, get_token_from_jwt_request
+from farm_calendar.utils.jwt_utils import get_token_from_jwt_request
+
+# Seconds to wait for GateKeeper's sign-out before giving up.
+GATEKEEPER_TIMEOUT_SECONDS = 30
 
 
 def index_view(request):
+    """Shows the start page."""
     return render(request, 'index.html')
 
 
 def post_authentication(request):
+    """Signs the user in with the token in the query string (the parameter named by POST_AUTH_TOKEN_ATTRIBUTE).
+
+    A valid token is stored in the JWT cookie and the user is sent to LOGIN_REDIRECT_URL; otherwise the reply is 401
+    Unauthorized.
+    """
     auth_token = request.GET.get(settings.POST_AUTH_TOKEN_ATTRIBUTE, None)
     user = authenticate(request, token=auth_token)
     response = None
@@ -30,6 +41,11 @@ def post_authentication(request):
 
 
 def login_view(request):
+    """Sign-in page: redirects to GateKeeper's sign-in page when GATEKEEPER_LOGIN_URL is set.
+
+    Otherwise a POST signs in with a local username and password and redirects to LOGIN_REDIRECT_URL; wrong credentials
+    show an error message on the sign-in page.
+    """
     if settings.GATEKEEPER_LOGIN_URL is not None:
         redirect_back_param = {'next': 'FarmCalendar'}
         url_with_param = f"{settings.GATEKEEPER_LOGIN_URL}?{urlencode(redirect_back_param)}"
@@ -49,13 +65,18 @@ def login_view(request):
 
 @login_required
 def logout_view(request):
+    """Signs the user out and go to the sign-in page.
+
+    When GATEKEEPER_LOGOUT_API_URL is set, GateKeeper is asked to sign the token out too, and a failure there shows an
+    error message. The JWT cookie is deleted.
+    """
     response  = redirect('login')
     if settings.GATEKEEPER_LOGOUT_API_URL is not None:
         token = get_token_from_jwt_request(request)
         payload = {
             'refresh': token
         }
-        req = requests.post(settings.GATEKEEPER_LOGOUT_API_URL, json=payload)
+        req = requests.post(settings.GATEKEEPER_LOGOUT_API_URL, json=payload, timeout=GATEKEEPER_TIMEOUT_SECONDS)
         if req.status_code != 200:
             messages.error(request, 'Failed to logout current user at gatekeeper')
     response.delete_cookie(settings.JWT_COOKIE_NAME)

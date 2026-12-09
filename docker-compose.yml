@@ -20,6 +20,8 @@ services:
       - "${APP_PORT}:${APP_PORT}"
     depends_on:
       - db
+    # Every setting in .env reaches the service; the values below override it where needed.
+    env_file: .env
     environment:
       POSTGRES_HOST: db
       POSTGRES_DB: ${POSTGRES_DB}

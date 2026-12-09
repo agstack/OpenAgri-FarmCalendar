@@ -1,6 +1,11 @@
 #!/usr/bin/env python
-import os
-from datetime import datetime, timedelta
+"""Example of a bulk upload: animals with their lactation records, sent to the Farm Calendar through GateKeeper.
+
+Usage: bulk_request_example.py <username> <password> <json_file>. The script signs in at a GateKeeper on localhost:8001,
+posts the JSON file (as made by translate_to_fc_data.py) to /api/v1/bulk/animal-lactating-activities/ through
+GateKeeper's proxy and prints the reply.
+"""
+
 import json
 import requests
 from typing import List, Dict, Any
@@ -14,12 +19,12 @@ API_URL = f'{SERVICE_BASE_URL}{API_ENDPOINT}'
 
 
 def get_auth_token(username, passsword):
-
+    """Signs in at GateKeeper with a username and password and returns the access token."""
     data = {
         "username": username,
         "password": passsword
     }
-    response = requests.post(url, data=data)
+    response = requests.post(url, data=data, timeout=60)
 
     if response.status_code == 200:
         # Extract tokens from the JSON response
@@ -30,14 +35,14 @@ def get_auth_token(username, passsword):
 
 
 def send_bulk_request(bulk_data: List[Dict[str, Any]], auth_token):
-    """Send bulk request to API."""
+    """Sends bulk request to API."""
     headers = {
         'Authorization': f'Bearer {auth_token}',
         'Content-Type': 'application/json',
         'Accept': 'application/json',
     }
 
-    response = requests.post(API_URL, json=bulk_data, headers=headers)
+    response = requests.post(API_URL, json=bulk_data, headers=headers, timeout=60)
     return response
 
 

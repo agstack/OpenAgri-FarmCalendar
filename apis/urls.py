@@ -1,3 +1,9 @@
+"""URL routes of the API under `api/<version>/`: the resources, compost sub-lists, bulk endpoint and schema.
+
+`api/` redirects to the current version. The irrigation, raw material, turning and observation lists are also served
+under `CompostOperations/<id>/`. The schema pages are the OpenAPI schema, Swagger UI and ReDoc.
+"""
+
 from django.urls import path, include
 from django.shortcuts import redirect
 from django.conf import settings
@@ -33,7 +39,11 @@ from .views import (
     CompostTurningOperationViewSet,
     AnimalActivityViewSet,
     AnimalLactatingActivityViewSet,
-    BulkAnimalLactatingActivitiesView
+    BulkAnimalLactatingActivitiesView,
+    CropPlantingActivityViewSet,
+    CropHarvestActivityViewSet,
+    StartCultivationActivityViewSet,
+    EndCultivationActivityViewSet,
 )
 
 router = routers.DefaultRouter()
@@ -64,24 +74,32 @@ router.register(r'CompostOperations', CompostOperationViewSet)
 router.register(r'CompostTurningOperations', CompostTurningOperationViewSet)
 router.register(r'AnimalActivities', AnimalActivityViewSet)
 router.register(r'AnimalLactatingActivities', AnimalLactatingActivityViewSet)
+router.register(r'CropPlantingActivities', CropPlantingActivityViewSet)
+router.register(r'CropHarvestActivities', CropHarvestActivityViewSet)
+router.register(r'StartCultivationActivities', StartCultivationActivityViewSet)
+router.register(r'EndCultivationActivities', EndCultivationActivityViewSet)
 
 
 
 compost_operations_router = routers.NestedSimpleRouter(router, r'CompostOperations', lookup='compost_operation')
-compost_operations_router.register(r'AddRawMaterialOperations', AddRawMaterialOperationViewSet, basename=f'compost-operation-addrawmaterialoperation')
-compost_operations_router.register(r'IrrigationOperations', IrrigationOperationViewSet, basename=f'compost-operation-irrigationoperation')
-compost_operations_router.register(r'Observations', ObservationViewSet, basename=f'compost-operation-observation')
-compost_operations_router.register(r'CompostTurningOperations', CompostTurningOperationViewSet, basename=f'compost-turning-operation-observation')
+compost_operations_router.register(r'AddRawMaterialOperations', AddRawMaterialOperationViewSet,
+                                   basename='compost-operation-addrawmaterialoperation')
+compost_operations_router.register(r'IrrigationOperations', IrrigationOperationViewSet,
+                                   basename='compost-operation-irrigationoperation')
+compost_operations_router.register(r'Observations', ObservationViewSet, basename='compost-operation-observation')
+compost_operations_router.register(r'CompostTurningOperations', CompostTurningOperationViewSet,
+                                   basename='compost-turning-operation-observation')
 
 
 
 
 urlpatterns = [
-    path('api/', lambda request: redirect('api-root', settings.SHORT_API_VERSION)),
+    path('api/', lambda _request: redirect('api-root', settings.SHORT_API_VERSION)),
     path('api/<str:version>/', include([
         path('', include(router.urls)),  # Register versioned API routes
         path('', include(compost_operations_router.urls)),  # Register versioned API routes
-        path('bulk/animal-lactating-activities/', BulkAnimalLactatingActivitiesView.as_view(), name='bulk-animal-lactating-activities'),
+        path('bulk/animal-lactating-activities/', BulkAnimalLactatingActivitiesView.as_view(),
+             name='bulk-animal-lactating-activities'),
         path('schema/', SpectacularAPIView.as_view(), name='schema'),  # Schema generation
         path('schema/swagger-ui/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),  # Swagger UI
         path('schema/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),  # ReDoc

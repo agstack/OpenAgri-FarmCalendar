@@ -1,9 +1,13 @@
+"""Forms for the farms page and the farm parcels page."""
+
 from django import forms
 from ..models import FarmParcel, Farm
 
 
 class FarmForm(forms.ModelForm):
+    """Form for adding or editing a farm on the farms page: name, description, contacts, VAT ID and address."""
     class Meta:
+        """The model the form edits and the fields it shows."""
         model = Farm
         fields = [
             'name', 'description', 'administrator',
@@ -37,6 +41,11 @@ class FarmForm(forms.ModelForm):
 
 
 class FarmParcelsForm(forms.ModelForm):
+    """Form for adding or editing a parcel on the farm parcels page.
+
+    The farm list offers only farms that are not deleted. geo_id is shown read-only: the model sets it from the geometry
+    when the parcel is saved.
+    """
     # Adding farm selection as a ModelChoiceField
     farm = forms.ModelChoiceField(
         queryset=Farm.active_objects.all(),
@@ -119,18 +128,9 @@ class FarmParcelsForm(forms.ModelForm):
     )
     geo_id = forms.CharField(
         required=False, label="Geographic Data ID",
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Geographic UUID', 'readonly': 'readonly'})
+        widget=forms.TextInput(
+            attrs={'class': 'form-control', 'placeholder': 'Geographic UUID', 'readonly': 'readonly'})
     )
-
-    # latitude = forms.DecimalField(
-    #     max_digits=15, decimal_places=2, required=False, label="Latitude",
-    #     widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Latitude'})
-    # )
-
-    # longitude = forms.DecimalField(
-    #     max_digits=15, decimal_places=2, required=False, label="Longitude",
-    #     widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Longitude'})
-    # )
 
     geometry = forms.CharField(
         required=False, label="Geometry (WKT)",
@@ -140,6 +140,7 @@ class FarmParcelsForm(forms.ModelForm):
         })
     )
     class Meta:
+        """The model the form edits and the fields it shows."""
         model = FarmParcel
         fields = [
             'farm', 'identifier', 'description', 'parcel_type', 'valid_from', 'valid_to', 'in_region', 'has_toponym',

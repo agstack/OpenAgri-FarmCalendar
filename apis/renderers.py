@@ -1,3 +1,5 @@
+"""Response renderer that wraps the API output in a JSON-LD document with the OCSM context."""
+
 from django.conf import settings
 
 from rest_framework.renderers import JSONRenderer
@@ -5,10 +7,17 @@ from rest_framework.renderers import JSONRenderer
 
 
 class JSONLDRenderer(JSONRenderer):
+    """Renderer for `application/ld+json` (format `jsonld`), the API's default response format."""
     media_type = 'application/ld+json'
     format = 'jsonld'
 
     def render(self, data, accepted_media_type=None, renderer_context=None):
+        """Wraps the data in the OCSM `@context` (settings.OCSM_JSONLD_CONTEXT) and a `@graph` list.
+
+        A single object becomes a one-item `@graph`. A paginated response keeps `count`, `next` and `previous`, and
+        its `results` holds one `@context` and `@graph` object with the page's items. Responses to OPTIONS requests
+        are left as plain JSON.
+        """
         request = renderer_context.get('request', None)
         if request and request.method == 'OPTIONS':
             # If it's an OPTIONS request, do not return JSON-LD

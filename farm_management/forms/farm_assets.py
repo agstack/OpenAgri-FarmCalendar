@@ -1,11 +1,17 @@
+"""Form factory for the farm asset pages (generic assets, crops, animals and machines)."""
+
 from django import forms
-from django.conf import settings
 from django.forms import modelform_factory
 
 from dal import autocomplete
 
 
 def get_generic_farm_asset_form(model):
+    """Builds a model form with every field of the given farm asset model except id and deleted_at.
+
+    Date fields get the browser's date or date-and-time input, animal_group an autocomplete list and previous_owner a
+    placeholder; widgets for fields the model does not have are ignored.
+    """
     GenericFarmAssetForm = modelform_factory(
         model,
         fields="__all__",

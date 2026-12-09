@@ -1,3 +1,5 @@
+"""Field validators for names, phone numbers, VAT IDs, date formats, coordinates and positive numbers."""
+
 import re
 from datetime import datetime
 
@@ -6,7 +8,7 @@ from django.core.validators import RegexValidator
 
 
 def validate_name_field(value):
-    """Validate fields to allow letters, numbers, spaces, and certain symbols."""
+    """Validates fields to allow letters, numbers, spaces, and certain symbols."""
     name_pattern = r'^[a-zA-Z0-9.,_()\[\]{}\-\*\&\@\:\;\ ]+$'
     name_validator = RegexValidator(
         regex=name_pattern,
@@ -21,7 +23,7 @@ def validate_name_field(value):
 
 
 def validate_phone_number(value):
-    """Validate phone number format, allowing + and - and requiring 9-15 digits."""
+    """Validates phone number format, allowing + and - and requiring 9-15 digits."""
     phone_pattern = r'^\+?[0-9\-]{9,15}$'
     phone_validator = RegexValidator(
         regex=phone_pattern,
@@ -32,14 +34,13 @@ def validate_phone_number(value):
 
 
 def validate_vat_id(value):
-    """Ensure VAT ID contains only alphanumeric characters."""
+    """Ensures VAT ID contains only alphanumeric characters."""
     if not value.isalnum():
         raise ValidationError("The VAT ID should contain only alphanumeric characters.")
 
 
 def validate_datetime_format(value):
-    """Validate datetime field to accept multiple date and time formats."""
-
+    """Validates datetime field to accept multiple date and time formats."""
     # If value is already a datetime object, no need to validate format
     if isinstance(value, datetime):
         return
@@ -68,7 +69,7 @@ def validate_datetime_format(value):
 
 
 def validate_coordinates(value):
-    """Validate coordinates in the format latitude,longitude (e.g., '40.7128,-74.0060')."""
+    """Validates coordinates in the format latitude,longitude (e.g., '40.7128,-74.0060')."""
     coordinate_pattern = r'^-?\d{1,3}\.\d+,-?\d{1,3}\.\d+$'
     if not re.match(coordinate_pattern, value):
         raise ValidationError(
@@ -77,7 +78,7 @@ def validate_coordinates(value):
 
 
 def validate_positive(value):
-    """Ensure the value is positive."""
+    """Ensures the value is positive."""
     if value < 0:
         raise ValidationError("This field must be a positive number.")
 

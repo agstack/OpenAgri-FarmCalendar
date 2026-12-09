@@ -1,8 +1,8 @@
-"""
-URL configuration for openagri_farm_calendar project.
+"""URL configuration for openagri_farm_calendar project.
 
 The `urlpatterns` list routes URLs to views. For more information please see:
     https://docs.djangoproject.com/en/4.2/topics/http/urls/
+
 Examples:
 Function views
     1. Add an import:  from my_app import views
@@ -54,7 +54,8 @@ urlpatterns = [
         view=AjaxHandlerView.as_view(),
         name="action",
     ),
-    path('farm-animals/animal-group-autocomplete/', AnimalGroupAutocomplete.as_view(), name='animal-group-autocomplete'),
+    path('farm-animals/animal-group-autocomplete/', AnimalGroupAutocomplete.as_view(),
+         name='animal-group-autocomplete'),
     path("farms/", FarmView.as_view(), name="farms"),
     path("farms/<uuid:pk>/", view=FarmView.as_view(), name="farm_edit"),
     path("farm-parcels/", FarmParcelView.as_view(), name="farm_parcels"),

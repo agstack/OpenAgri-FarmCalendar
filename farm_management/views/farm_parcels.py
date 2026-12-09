@@ -1,3 +1,5 @@
+"""The farm parcels page: list, add, edit and delete parcels."""
+
 import json
 from decimal import Decimal
 
@@ -10,23 +12,28 @@ from django.views.decorators.cache import never_cache
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import TemplateView
 
-from farm_management.models import FarmParcel, Farm
+from farm_management.models import FarmParcel
 from farm_management.forms.farm_parcels import FarmParcelsForm
 
 
 @method_decorator(never_cache, name='dispatch')
 class FarmParcelView(LoginRequiredMixin, TemplateView):
+    """The farm parcels page: a table of the parcels that are not deleted and a form to add or edit one.
+
+    Sign-in is required and the page is never cached.
+    """
     template_name = "farm_parcels/farm_parcels.html"
     success_url = reverse_lazy('farm_parcels')
 
     def decimal_to_float(self, data):
-        """Convert all Decimal values to float in a nested dictionary."""
+        """Converts all Decimal values to float in a nested dictionary."""
         for key, value in data.items():
             if isinstance(value, Decimal):
                 data[key] = float(value)
         return data
 
     def get_context_data(self, **kwargs):
+        """Adds the parcels that are not deleted as JSON, each with its farm name and coordinates."""
         context = super().get_context_data(**kwargs)
 
         # Get all field names from FarmParcel dynamically
@@ -39,9 +46,10 @@ class FarmParcelView(LoginRequiredMixin, TemplateView):
             *farm_parcel_fields,
             farm_name=F('farm__name'),  # Related field from FarmMaster
                 )
+        # Each parcel's own latitude and longitude (pairing it with a second, unordered query could mix them up).
         farm_parcels_with_coordinates = [
-            {**parcel, "coordinates": f"{parcel_obj.latitude}, {parcel_obj.longitude}"}
-            for parcel, parcel_obj in zip(farm_parcels, FarmParcel.objects.filter(pk__in=[p['pk'] for p in farm_parcels]))
+            {**parcel, "coordinates": f"{parcel['latitude']}, {parcel['longitude']}"}
+            for parcel in farm_parcels
         ]
 
         context["farm_parcels"] = json.dumps(list(farm_parcels_with_coordinates), cls=DjangoJSONEncoder)
@@ -49,7 +57,8 @@ class FarmParcelView(LoginRequiredMixin, TemplateView):
 
         return context
 
-    def get(self, request, *args, **kwargs):
+    def get(self, request, *_args, **kwargs):
+        """Shows the page with an empty form, or with the parcel's form when the URL has its ID (404 if none exists)."""
         pk = self.kwargs.get('pk')
 
         if pk:
@@ -65,7 +74,11 @@ class FarmParcelView(LoginRequiredMixin, TemplateView):
         })
         return render(request, self.template_name, context)
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request, *_args, **kwargs):
+        """Adds or updates a parcel from the form and redirects to the parcels page.
+
+        An invalid form shows the page again with its errors.
+        """
         pk = self.kwargs.get('pk')
 
         if pk:
@@ -87,8 +100,8 @@ class FarmParcelView(LoginRequiredMixin, TemplateView):
         })
         return render(request, self.template_name, context)
 
-    # Handle DELETE requests for deleting
-    def delete(self, request, *args, **kwargs):
+    def delete(self, _request, *_args, **kwargs):
+        """Deletes the parcel from the database (not a soft delete) and redirects to the parcels page."""
         pk = kwargs.get('pk')
         farm_parcel = get_object_or_404(FarmParcel, pk=pk)
         farm_parcel.delete()

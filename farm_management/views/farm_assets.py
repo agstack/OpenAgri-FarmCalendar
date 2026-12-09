@@ -1,10 +1,11 @@
+"""Pages for listing, adding and editing farm assets: generic assets, crops, animals and machines."""
+
 import json
 
 from django.contrib import messages
 from django.urls import reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
-from django.contrib import messages
 from django.views.generic.list import ListView
 from django.views.generic.base import View
 from django.views.generic.edit import FormMixin, UpdateView
@@ -21,20 +22,27 @@ from farm_management.forms import get_generic_farm_asset_form
 
 
 class BaseFarmAssetListManagementView(LoginRequiredMixin, ListView, FormMixin):
+    """Base for the list page of one farm asset type, with a form to add a new asset.
+
+    The page gets all assets of the type as JSON for its table, and the URL of the matching API list endpoint. Sign-in
+    is required.
+    """
     model = FarmAsset
     template_name = "farm_management/farm_assets/farm_assets.html"
     context_object_name = 'objects'
     success_url = reverse_lazy('FarmAsset')
     asset_base_url = reverse_lazy('farm_assets')
     form_class = None  # Form for creating/editing FarmAsset instances
-    # form_class = get_generic_farm_asset_form(FarmCrops)  # Form for creating/editing FarmAsset instances
     datatable_fields = ['name', 'parcel']
 
     def get_asset_base_api_url(self):
-        asset_base_api_url = reverse_lazy(f'{self.model._meta.model_name}-list', kwargs={'version': settings.SHORT_API_VERSION})
+        """Returns the URL of the API list endpoint for the model."""
+        asset_base_api_url = reverse_lazy(f'{self.model._meta.model_name}-list',
+                                          kwargs={'version': settings.SHORT_API_VERSION})
         return asset_base_api_url
 
     def pre_serialize_query_set(self):
+        """Returns the assets as table rows: each field as text, the parcel by its text form, the status as a number."""
         queryset = self.get_queryset()
         queryset = queryset.select_related('parcel')
 
@@ -53,6 +61,7 @@ class BaseFarmAssetListManagementView(LoginRequiredMixin, ListView, FormMixin):
         return annotated_data
 
     def get_context_data(self, **kwargs):
+        """Adds the asset rows as JSON, the add form, the table settings and the API URL to the page context."""
         context = ListView.get_context_data(self, **kwargs)
 
         context['data_json'] = json.dumps(list(self.pre_serialize_query_set()))
@@ -70,7 +79,11 @@ class BaseFarmAssetListManagementView(LoginRequiredMixin, ListView, FormMixin):
 
         return context
 
-    def post(self, request, *args, **kwargs):
+    def post(self, request, *_args, **_kwargs):
+        """Saves a new asset from the form and redirects to success_url with a success message.
+
+        An invalid form shows the list page again with an error message.
+        """
         self.object_list = self.get_queryset()
         context = self.get_context_data()
         form = self.get_form()
@@ -84,17 +97,19 @@ class BaseFarmAssetListManagementView(LoginRequiredMixin, ListView, FormMixin):
         return self.render_to_response(context)
 
     def render_to_response(self, context, **response_kwargs):
+        """Renders the page; this only calls the parent method."""
         return super().render_to_response(context, **response_kwargs)
 
 
-class BaseFarmAssetUpdateView(UpdateView):
+class BaseFarmAssetUpdateView(LoginRequiredMixin, UpdateView):
+    """Base for the page that edits one farm asset; sign-in is required and saving redirects to success_url."""
     model = None
     form_class = None
-    # form_class = get_generic_farm_asset_form(FarmCrop)
     template_name = 'farm_management/farm_assets/farm_crops.html'
     success_url = reverse_lazy('farm_crops')
 
     def get_context_data(self, **kwargs):
+        """Adds the edit flag, the list page URL and the model's display name to the page context."""
         context = super().get_context_data(**kwargs)
         context['is_edit'] = True
         context['asset_base_url'] = self.success_url
@@ -102,6 +117,7 @@ class BaseFarmAssetUpdateView(UpdateView):
         return context
 
 class GenericFarmAssetUpdateView(BaseFarmAssetUpdateView):
+    """Edit page for one generic farm asset; saving returns to the generic assets list."""
     model = GenericFarmAsset
     form_class = get_generic_farm_asset_form(GenericFarmAsset)
     template_name = 'farm_management/farm_assets/farm_assets.html'
@@ -109,6 +125,7 @@ class GenericFarmAssetUpdateView(BaseFarmAssetUpdateView):
 
 
 class GenericFarmAssetListView(BaseFarmAssetListManagementView):
+    """List page for generic farm assets, with a form to add one; the table shows name and parcel."""
     model = GenericFarmAsset
     template_name = "farm_management/farm_assets/farm_assets.html"
     success_url = reverse_lazy('generic_farm_assets')
@@ -118,6 +135,7 @@ class GenericFarmAssetListView(BaseFarmAssetListManagementView):
 
 
 class FarmCropUpdateView(BaseFarmAssetUpdateView):
+    """Edit page for one farm crop; saving returns to the farm crops list."""
     model = FarmCrop
     form_class = get_generic_farm_asset_form(FarmCrop)
     template_name = 'farm_management/farm_assets/farm_assets.html'
@@ -125,6 +143,7 @@ class FarmCropUpdateView(BaseFarmAssetUpdateView):
 
 
 class FarmCropListView(BaseFarmAssetListManagementView):
+    """List page for farm crops, with a form to add one; the table shows name, growth stage and parcel."""
     model = FarmCrop
     template_name = "farm_management/farm_assets/farm_assets.html"
     success_url = reverse_lazy('farm_crops')
@@ -134,6 +153,7 @@ class FarmCropListView(BaseFarmAssetListManagementView):
 
 
 class FarmAnimalUpdateView(BaseFarmAssetUpdateView):
+    """Edit page for one farm animal; saving returns to the farm animals list."""
     model = FarmAnimal
     form_class = get_generic_farm_asset_form(FarmAnimal)
     template_name = 'farm_management/farm_assets/farm_assets.html'
@@ -141,6 +161,10 @@ class FarmAnimalUpdateView(BaseFarmAssetUpdateView):
 
 
 class FarmAnimalListView(BaseFarmAssetListManagementView):
+    """List page for farm animals, with a form to add one.
+
+    The table shows national ID, species, breed, animal group, parcel, entry and leaving dates and previous owner.
+    """
     model = FarmAnimal
     template_name = "farm_management/farm_assets/farm_assets.html"
     success_url = reverse_lazy('farm_animals')
@@ -151,6 +175,7 @@ class FarmAnimalListView(BaseFarmAssetListManagementView):
 
 
 class AgriculturalMachineUpdateView(BaseFarmAssetUpdateView):
+    """Edit page for one farm machine; saving returns to the farm machines list."""
     model = AgriculturalMachine
     form_class = get_generic_farm_asset_form(AgriculturalMachine)
     template_name = 'farm_management/farm_assets/farm_assets.html'
@@ -158,6 +183,7 @@ class AgriculturalMachineUpdateView(BaseFarmAssetUpdateView):
 
 
 class AgriculturalMachineListView(BaseFarmAssetListManagementView):
+    """List page for farm machines, with a form to add one; the table shows name, model and parcel."""
     model = AgriculturalMachine
     template_name = "farm_management/farm_assets/farm_assets.html"
     success_url = reverse_lazy('agri_machines')
@@ -166,8 +192,13 @@ class AgriculturalMachineListView(BaseFarmAssetListManagementView):
     datatable_fields = ['name', 'model', 'parcel', ]
 
 
-class AnimalGroupAutocomplete(View):
-    def get(self, request, *args, **kwargs):
+class AnimalGroupAutocomplete(LoginRequiredMixin, View):
+    """Suggestions for the animal group field of the animal form; sign-in is required."""
+    def get(self, request, *_args, **_kwargs):
+        """Returns as JSON the distinct animal group names that contain the "term" parameter, ignoring case.
+
+        Without "term" the list is empty.
+        """
         if 'term' in request.GET:
             qs = FarmAnimal.objects.filter(animal_group__icontains=request.GET.get('term'))
             animal_groups = list(set(qs.values_list('animal_group', flat=True)))

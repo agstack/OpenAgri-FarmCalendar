@@ -1,4 +1,9 @@
+"""Authentication with a GateKeeper JWT, for the web pages (Django) and the REST API (REST framework)."""
+
+import logging
+
 from django.conf import settings
+from django.db import DatabaseError
 from django.contrib.auth.backends import BaseBackend
 from django.contrib.auth import get_user_model
 from django.contrib.auth import authenticate
@@ -8,8 +13,21 @@ from rest_framework.exceptions import AuthenticationFailed
 from farm_calendar.utils.jwt_utils import get_user_id_from_token, get_token_from_jwt_request
 
 
+logger = logging.getLogger(__name__)
+
+
 class CustomJWTAuthenticationBackend(BaseBackend):
-    def authenticate(self, request, token, **kwargs):
+    """Django authentication backend that finds the user of a GateKeeper JWT.
+
+    The token's user ID is matched to the local user whose JWT_LOCAL_USER_ID_FIELD (username by default) has
+    that value; when there is none and AUTO_CREATE_AUTH_USER is on (the default), the user is created.
+    """
+    def authenticate(self, _request, token, **_kwargs):
+        """Returns the local user of the token.
+
+        Returns None when the token is missing, invalid or expired, has no user ID, or no local user is found or
+        created.
+        """
         user_id = get_user_id_from_token(token)
         if not user_id:
             return None
@@ -19,6 +37,11 @@ class CustomJWTAuthenticationBackend(BaseBackend):
             return user
 
     def get_user(self, user_id):
+        """Returns the local user with this user ID, creating it when AUTO_CREATE_AUTH_USER allows.
+
+        A created user gets the e-mail <user ID>@farm.calendar and no usable password. Returns None when the user
+        doesn't exist and isn't created, or when saving it fails (the error is logged).
+        """
         User = get_user_model()
         try:
             return User.objects.get(**{settings.JWT_LOCAL_USER_ID_FIELD: user_id})
@@ -31,15 +54,24 @@ class CustomJWTAuthenticationBackend(BaseBackend):
                 new_user.set_unusable_password()
                 try:
                     new_user.save()
-                except Exception:
-                    pass
+                except DatabaseError:
+                    logger.exception("Couldn't save the new local user %s", user_id)
                 else:
                     return new_user
             return None
 
 
 class CustomJWTAuthentication(BaseAuthentication):
+    """REST framework authentication with a GateKeeper JWT.
+
+    The token comes from the Authorization header ("Bearer <token>") or, without that header, from the
+    JWT_COOKIE_NAME cookie.
+    """
     def authenticate(self, request):
+        """Returns (user, None) for a token that gives a user; with no token, None, so the next class can try.
+
+        A token that gives no user (invalid, expired or unknown) is refused with AuthenticationFailed.
+        """
         token = get_token_from_jwt_request(request)
         if not token:
             return None  # No authentication token, let other authenticators try

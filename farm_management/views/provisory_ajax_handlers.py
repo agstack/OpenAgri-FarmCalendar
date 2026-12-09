@@ -1,4 +1,6 @@
-from django.db import models, transaction, DatabaseError
+"""Provisional AJAX actions for the farm and parcel tables: switch status and soft delete."""
+
+from django.db import transaction, DatabaseError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views import View
@@ -16,7 +18,13 @@ MODEL_MAP = {
 
 @method_decorator(never_cache, name='dispatch')
 class AjaxHandlerView(LoginRequiredMixin, View):
+    """AJAX actions on one farm or parcel, at <prefix>/ajax/<action>/<pk>/.
+
+    The prefix is "farms" or "farm-parcel" and the action "toggle-status" or "delete". Sign-in is required and the
+    replies are never cached.
+    """
     def post(self, request, prefix=None, action=None, pk=None):
+        """Runs the requested action and returns its JSON reply; an unknown prefix or action gives a 400 error."""
         # Handle missing prefix by providing a default response or error
         if prefix and prefix in MODEL_MAP:
             model = MODEL_MAP[prefix]
@@ -40,7 +48,8 @@ class AjaxHandlerView(LoginRequiredMixin, View):
         else:
             return JsonResponse({"error": "Invalid action"}, status=400)
 
-    def toggle_status(self, request, model, pk):
+    def toggle_status(self, _request, model, pk):
+        """Makes an active object inactive and any other object active, and returns the new status and a message."""
         if not model or not pk:
             return JsonResponse({"error": "Missing subject or primary key for toggling status."}, status=400)
 
@@ -59,7 +68,11 @@ class AjaxHandlerView(LoginRequiredMixin, View):
         return JsonResponse({"farm_status": obj.status, "message": message})
 
     @transaction.atomic
-    def delete_object(self, request, model, pk):
+    def delete_object(self, _request, model, pk):
+        """Soft-deletes the object in a transaction and returns a message as JSON.
+
+        A database error gives a 400 reply with the error.
+        """
         if not model or not pk:
             return JsonResponse({"error": "Missing subject or primary key for deletion."}, status=400)
 

@@ -1,5 +1,4 @@
-"""
-ASGI config for openagri_farm_calendar project.
+"""ASGI config for openagri_farm_calendar project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 
