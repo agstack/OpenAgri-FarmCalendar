@@ -17,13 +17,22 @@ Including another URLconf
 from django.conf import settings
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import path, include, re_path
+from django.views.decorators.http import require_GET
 from django.views.static import serve
 
+
+@require_GET
+def version(request):
+    """The commit this image was built from (OPENAGRI_COMMIT, set at build time), for the GateKeeper's version check.
+    A plain view: not in the API schema, so not registered with the GateKeeper (it is asked at the internal address)."""
+    return JsonResponse({"service": "farmcalendar", "commit": settings.OPENAGRI_COMMIT})
 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    re_path(r'^version/?$', version, name='version'),
 
     path("", include("farm_management.urls")),
     path("", include("farm_activities.urls")),

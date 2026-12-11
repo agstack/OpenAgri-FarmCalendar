@@ -101,6 +101,8 @@ if GATEKEEPER_LOGOUT_API_URL == '':
 
 INTERNAL_SERVICE_NAME = config('INTERNAL_SERVICE_NAME', default='farmcalendar')
 INTERNAL_SERVICE_URL = config('INTERNAL_SERVICE_URL', default=f'http://{INTERNAL_SERVICE_NAME}:{APP_PORT}/')
+# The commit this image was built from (set at build time); GET /version reports it to the GateKeeper.
+OPENAGRI_COMMIT = config('OPENAGRI_COMMIT', default='').strip()
 GATEKEEPER_API_LOGIN_URL = None
 GATEKEEPER_ENDPOINT_REG_URL = None
 FARMCALENDAR_GATEKEEPER_USER = None

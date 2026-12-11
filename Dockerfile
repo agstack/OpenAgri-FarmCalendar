@@ -36,3 +36,8 @@ COPY . /var/www
 # Add the entrypoint script and set the execute permissions
 COPY entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/entrypoint.sh
+
+# The commit this image is built from (the image build passes it); GET /version reports it to the GateKeeper.
+# Last, so a new commit doesn't rebuild the layers above.
+ARG OPENAGRI_COMMIT=""
+ENV OPENAGRI_COMMIT=${OPENAGRI_COMMIT}
