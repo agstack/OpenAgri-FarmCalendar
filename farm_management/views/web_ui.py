@@ -1,5 +1,6 @@
 """Start page, sign-in and sign-out views of the web interface."""
 
+import datetime
 from urllib.parse import urlencode
 
 from django.conf import settings
@@ -11,7 +12,7 @@ from django.shortcuts import render, redirect
 
 import requests
 
-from farm_calendar.utils.jwt_utils import get_token_from_jwt_request
+from farm_calendar.utils.jwt_utils import decode_jwt, get_token_from_jwt_request
 
 # Seconds to wait for GateKeeper's sign-out before giving up.
 GATEKEEPER_TIMEOUT_SECONDS = 30
@@ -34,7 +35,12 @@ def post_authentication(request):
     if user is not None:
         next = settings.LOGIN_REDIRECT_URL
         response = redirect(f"{next}")
-        response.set_cookie(settings.JWT_COOKIE_NAME, auth_token)
+        # The cookie ends when the token does, and scripts in the page can't read it (only the server uses it).
+        claims = decode_jwt(auth_token) or {}
+        expires = (datetime.datetime.fromtimestamp(claims['exp'], tz=datetime.timezone.utc)
+                   if isinstance(claims.get('exp'), (int, float)) else None)
+        response.set_cookie(settings.JWT_COOKIE_NAME, auth_token, expires=expires, httponly=True, samesite='Lax',
+                            secure=request.is_secure())
     else:
         response = HttpResponse('Unauthorized', status=401)
     return response

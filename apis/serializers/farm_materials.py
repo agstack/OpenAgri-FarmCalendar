@@ -55,13 +55,15 @@ NPK_PROBLEM = "Use the N-P-K form, e.g. 15-2-15, optionally followed by other nu
 
 class FertilizerSerializer(BaseTreatmentMaterialsSerializer):
     """Serializer for fertilisers: the common fields and the nutrient concentration in N-P-K form."""
-    hasNutrientConcentration = serializers.CharField(source='nutrient_concentration', max_length=64)
+    # May be left out or empty (not every fertiliser label gives an N-P-K ratio).
+    hasNutrientConcentration = serializers.CharField(source='nutrient_concentration', max_length=64,
+                                                     required=False, allow_blank=True)
 
     def validate_hasNutrientConcentration(self, value):
-        """Refuses a new or changed concentration not in N-P-K form, e.g. 15-2-15 or 15-2-15 + 10 SO3."""
+        """Refuses a new or changed concentration not in N-P-K form, e.g. 15-2-15 or 15-2-15 + 10 SO3; empty is fine."""
         # Checked on create and when changed, so a fertiliser saved earlier in another form
         # (older versions stored a single number, e.g. "20.00") can still be edited.
-        if ((self.instance is None or value != self.instance.nutrient_concentration)
+        if (value and (self.instance is None or value != self.instance.nutrient_concentration)
                 and not NPK_PATTERN.fullmatch(value)):
             raise serializers.ValidationError(NPK_PROBLEM)
         return value

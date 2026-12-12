@@ -20,6 +20,8 @@ If you wish to start up this Farm Calendar service from this repository, you'll 
 In this new `.env` file you should change the configurations of the service to meet your deployment scenario. We strongly suggest changing configurations for the default usernames and passwords of the services used.
 
 The details for the configuration variables that are not self-explanatory are:
+* **DJANGO_SECRET_KEY**: Required. Django's secret key, used to sign sessions and the forms' security codes; a long random value, different for every installation and kept private.
+* **POSTGRES_DB**, **POSTGRES_USER**, **POSTGRES_PASSWORD**, **POSTGRES_HOST** and **POSTGRES_PORT** (default `5432`): The PostgreSQL database the service keeps its data in; all but the port are required. The user needs the right to create databases only to run the tests.
 * **DJANGO_DEBUG**: `False` by default. Set it to `True` only for local development: debug mode shows tracebacks, settings and the list of URLs on error pages. With it off, the service serves its own static files (collected at every start) for the Web UI and the admin.
 * **GATEKEEPER_LOGIN_URL**: This should be set to the OpenAgri Gatekeeper login endpoint if you wish to use this as the authentication method. Alternativelly, not setting this variable will fall-back to a local session based user authentication on this FarmCalendar service.
 * **JWT_SIGNING_KEY**: If using the Gatekeeper for authentication, this should be set to the JWT signing key used by the Gatekeeper.
@@ -31,6 +33,12 @@ The details for the configuration variables that are not self-explanatory are:
 * **EXTRA_ALLOWED_HOSTS**: Comma-separated host names, besides `localhost`, `127.0.0.1` and `[::1]`, under which the service may be reached (e.g. its container name or public domain). `CSRF_TRUSTED_ORIGINS` defaults to the `http://` and `https://` origins of these hosts.
 * **REPORTING_API_ROOT** and **DISABLE_REPORTING**: The reports in the Web UI are produced by the OpenAgri Reporting service at `REPORTING_API_ROOT` (default `http://reporting:8006/api/v1/`). Set `DISABLE_REPORTING=True` to turn the reports off.
 * **AGSTACK_ASSET_REGISTY_API_URL**, **AGSTACK_USER** and **AGSTACK_PASS**: Optional. When the URL is set, parcel boundaries are registered in the AgStack asset registry, with this user, to obtain their geo IDs; if that fails, a geo ID derived from the geometry is used instead (unless `AGSTACK_AUTO_FALLBACK=False`). Without the URL, the geo ID is always derived from the geometry.
+* **AGSTACK_ENDPOINT_LOGIN** (default `/users/login`), **AGSTACK_ENDPOINT_REGISTER_FIELD_BOUNDARY** (default `/register-field-boundary`) and **AGSTACK_GEOID_PREFIX** (default `agstack:`): The asset registry's sign-in and registration paths, added to `AGSTACK_ASSET_REGISTY_API_URL`, and the prefix put before a geo ID that the registry gives. Only used when that URL is set.
+* **JWT_LOCAL_USER_ID_FIELD** (default `username`): The field of the local user that is matched with the user ID in the Gatekeeper's token (its `user_id` claim).
+* **POST_AUTH_TOKEN_ATTRIBUTE** (default `access_token`): The query-string parameter in which the Gatekeeper hands the token to the Web UI's `post_auth/` page after signing in. The Web UI keeps the token in the `JWT_COOKIE_NAME` cookie until the token expires; scripts in the page can't read that cookie.
+* **DEFAULT_API_VERSION** (default `1.0.0`): The API version shown in the API description; its major number gives the path prefix (`1.0.0` → `/api/v1/`).
+* **OCSM_JSONLD_CONTEXT_FILE**: The path of a local copy of the OCSM JSON-LD context (default: the copy in `apis/default_ocsm_context/v0/`). The responses currently refer to the published context, `https://w3id.org/ocsm/main-context.jsonld`, and don't read this file.
+* **OPENAGRI_COMMIT**: Set by the image build to the commit the image was built from, and shown at `/version` for the Gatekeeper's version check; there is nothing to set by hand.
 
 The provided `docker-compose.yml` passes every setting in `.env` to the service container (`env_file`), with `POSTGRES_HOST` pointing at its `db` service; the `.env` file itself is not copied into the image. Inside the container the service listens on `APP_PORT` (8002 if unset).
 

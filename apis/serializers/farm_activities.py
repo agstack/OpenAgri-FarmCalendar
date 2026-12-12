@@ -151,8 +151,9 @@ class FarmCalendarActivitySerializer(serializers.ModelSerializer):
 
     responsibleAgent = serializers.CharField(source='responsible_agent', allow_null=True, required=False)
 
+    # May be left out: an activity without machinery.
     usesAgriculturalMachinery = URNRelatedField(class_names=['AgriculturalMachine'], source='agricultural_machinery',
-                                                many=True, queryset=AgriculturalMachine.objects.all())
+                                                many=True, required=False, queryset=AgriculturalMachine.objects.all())
 
     hasAgriParcel = URNRelatedField(
         source='parcel',
