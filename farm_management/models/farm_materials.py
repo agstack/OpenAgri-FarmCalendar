@@ -31,12 +31,12 @@ class Fertilizer(TreatmentMaterials):
         verbose_name = "Fertilizer"
         verbose_name_plural = "Fertilizers"
 
-    # NPK ratio, e.g. "15-2-15" or "5-5-5 + 10%" (optional organic content)
-    nutrient_concentration = models.CharField(max_length=64)
+    # NPK ratio, e.g. "15-2-15" or "5-5-5 + 10%" (optional organic content); may be left empty
+    nutrient_concentration = models.CharField(max_length=64, blank=True, default='')
 
     def __str__(self):
         """Returns the name, active substance and nutrient concentration."""
-        return f'{self.name} - {self.active_substance} - {self.nutrient_concentration}'
+        return ' - '.join(part for part in (self.name, self.active_substance, self.nutrient_concentration) if part)
 
 
 class Pesticide(TreatmentMaterials):

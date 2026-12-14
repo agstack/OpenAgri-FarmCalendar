@@ -150,12 +150,18 @@ class FarmAnimalGroupSerializerField(serializers.Serializer):
         }
 
 class FarmAnimalSerializer(BaseFarmAssetSerializer):
-    """Serializer for animals: national ID, sex, castration, species, breed, birth date and group."""
+    """Serializer for animals: national ID, sex, castration, species, breed, birth date, group, and when the animal
+    came to and left the farm and from whom."""
     # Empty or null clears the national ID.
     nationalID = serializers.CharField(source='national_id', required=False, allow_blank=True, allow_null=True)
     birthdate = serializers.DateTimeField(source='birth_date')
     isMemberOfAnimalGroup = FarmAnimalGroupSerializerField(source='*', required=False, allow_null=True)
     isCastrated = serializers.BooleanField(source='castrated', required=False)
+    # When the animal came to and left the farm, and the farm or person it came from; all optional, null clears them.
+    entryDate = serializers.DateField(source='entry_date', required=False, allow_null=True)
+    leavingDate = serializers.DateField(source='leaving_date', required=False, allow_null=True)
+    previousOwner = serializers.CharField(source='previous_owner', required=False, allow_blank=True,
+                                          allow_null=True, max_length=255)
 
     class Meta:
         """The model the serializer is built on and the fields it shows."""
@@ -164,12 +170,26 @@ class FarmAnimalSerializer(BaseFarmAssetSerializer):
             'id', 'nationalID', 'name', 'description',
             'hasAgriParcel',
             'sex', 'isCastrated', 'species', 'breed', 'birthdate', 'isMemberOfAnimalGroup',
+            'entryDate', 'leavingDate', 'previousOwner',
             'status', 'invalidatedAtTime', 'dateCreated', 'dateModified',
         ]
 
     def validate_nationalID(self, value):
         """Stores an empty national ID as None."""
         return value or None
+
+    def validate_previousOwner(self, value):
+        """Stores an empty previous owner as None."""
+        return value or None
+
+    def validate(self, attrs):
+        """Refuses a leaving date before the entry date (either may come from the stored animal on a change)."""
+        attrs = super().validate(attrs)
+        entry = attrs.get('entry_date', getattr(self.instance, 'entry_date', None))
+        leaving = attrs.get('leaving_date', getattr(self.instance, 'leaving_date', None))
+        if entry and leaving and leaving < entry:
+            raise serializers.ValidationError({'leavingDate': "The leaving date can't be before the entry date."})
+        return attrs
 
     def validate_birthdate(self, value):
         """Refuses a new or changed birth date in the future; up to five minutes ahead is allowed."""
