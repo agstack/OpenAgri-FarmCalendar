@@ -4,7 +4,12 @@
 <script>
 
 document.addEventListener('DOMContentLoaded', function() {
-    const data = JSON.parse('{{ data_json|escapejs }}');
+    {% if data_url %}
+    // The rows come from the server a page at a time (searching, paging and ordering happen there).
+    const source = {serverSide: true, processing: true, ajax: '{{ data_url }}'};
+    {% else %}
+    const source = {data: JSON.parse('{{ data_json|escapejs }}')};
+    {% endif %}
 
     // Dynamically create columns based on form fields
     const columns = [
@@ -16,6 +21,8 @@ document.addEventListener('DOMContentLoaded', function() {
         {
             data: null,
             title: 'Operations',
+            orderable: false,
+            searchable: false,
             render: function(data, type, row) {
                 {% if ignore_dt_status %}
                     return `
@@ -36,11 +43,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const rowIdField = '{{ row_id_field|default:"pk" }}';
 
-    $('#{{ table_id|default:"datatable" }}').DataTable({
-        data: data,
+    $('#{{ table_id|default:"datatable" }}').DataTable(Object.assign({
         rowId: rowIdField,
         columns: columns,
-    }).on('click', '.edit-row', function() {
+    }, source)).on('click', '.edit-row', function() {
         const id = $(this).data('id');
         window.location.href = '{{ asset_base_url|default:"" }}' + id;
     }).on('click', '.toggle-active', function() {

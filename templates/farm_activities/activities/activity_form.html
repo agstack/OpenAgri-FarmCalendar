@@ -64,6 +64,29 @@
 
 {% endif %}
 
+// Select2 for the fertiliser and pesticide fields: matches come from the field's autocomplete view
+// (Select2's own format, a page at a time); only the chosen material is in the page.
+$('select[data-autocomplete-light-url]').not('#id_parent_activity').each(function () {
+    var $field = $(this);
+    $field.select2({
+        placeholder: $field.data('placeholder') || 'Type to search',
+        allowClear: true,
+        minimumInputLength: $field.data('minimum-input-length') || 1,
+        ajax: {
+            url: $field.data('autocomplete-light-url'),
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                return { q: params.term, page: params.page || 1 };
+            },
+            processResults: function (data) {
+                return data;
+            },
+            cache: true,
+        },
+    });
+});
+
 // Select2 for the parent_activity field
 
 {% if form.parent_activity %}

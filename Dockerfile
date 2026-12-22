@@ -11,11 +11,6 @@ ENV PIP_VERSION_TO_INSTALL="24.0"
 # install essential OS libs
 RUN apt-get update && \
     apt-get install -y \
-    wget \
-    unzip \
-    git \
-    cmake \
-    pkg-config \
     build-essential \
     libpq-dev \
     && apt-get clean && \

@@ -4,6 +4,7 @@
 from django.core.exceptions import ValidationError
 from django import forms
 
+from dal import autocomplete
 
 
 from ..models import (
@@ -36,11 +37,19 @@ from .base import (
 from .widgets import CompostMaterialsWidget
 
 
+# The catalogues hold tens of thousands of fertilisers and pesticides: the field is a search box that asks the
+# autocomplete view for matches and renders only the chosen material, not a drop-down of the whole catalogue.
+def material_search(url, placeholder):
+    return autocomplete.ModelSelect2(url=url, attrs={'data-placeholder': placeholder, 'data-minimum-input-length': 1})
+
+
 class FertilizationOperationForm(FarmCalendarActivityForm):
     """Form for a fertilisation operation: the common activity fields, fertiliser, amount, unit and method."""
     class Meta(FarmCalendarActivityForm.Meta):
         """The model the form edits and the fields it shows."""
         model = FertilizationOperation
+        widgets = {**FarmCalendarActivityForm.Meta.widgets,
+                   'fertilizer': material_search('fertilizer-autocomplete', 'Type to search the fertilisers')}
 
 
 class CropProtectionOperationForm(FarmCalendarActivityForm):
@@ -48,6 +57,8 @@ class CropProtectionOperationForm(FarmCalendarActivityForm):
     class Meta(FarmCalendarActivityForm.Meta):
         """The model the form edits and the fields it shows."""
         model = CropProtectionOperation
+        widgets = {**FarmCalendarActivityForm.Meta.widgets,
+                   'pesticide': material_search('pesticide-autocomplete', 'Type to search the pesticides')}
 
 
 class CropStressIndicatorObservationForm(ObservationForm):
@@ -90,6 +101,8 @@ class SprayingRecommendationObservationForm(ObservationForm):
     class Meta(ObservationForm.Meta):
         """The model the form edits and the fields it shows."""
         model = SprayingRecommendationObservation
+        widgets = {**ObservationForm.Meta.widgets,
+                   'pesticide': material_search('pesticide-autocomplete', 'Type to search the pesticides')}
 
 
 class CompostOperationForm(ParentActivityForm):

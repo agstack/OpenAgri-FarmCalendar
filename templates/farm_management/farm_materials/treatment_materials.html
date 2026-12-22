@@ -65,7 +65,7 @@
                 <h4 class="card-title">{{ model_name }} Available</h4>
             </div>
             <div class="card-body">
-                {% include 'snippets/data_tables/_data_tables.html' with data=data_json data_form=form datatable_fields=datatable_fields row_id_field='pk' asset_base_url=asset_base_url asset_base_api_url=asset_base_api_url table_id='assetsDatatable' %}
+                {% include 'snippets/data_tables/_data_tables.html' with data_url=data_url data_form=form datatable_fields=datatable_fields row_id_field='pk' asset_base_url=asset_base_url asset_base_api_url=asset_base_api_url table_id='assetsDatatable' %}
             </div>
         </div>
     </div>

@@ -1,1 +1,15 @@
+# Kept out of the image (COPY . copies everything else)
+.git
+.github
+.venv
 .env
+.idea
+**/__pycache__
+*.pyc
+logs/
+static_root/
+*.md
+LICENSE
+ruff.toml
+run_tests.sh
+helper_scripts/

@@ -34,8 +34,12 @@ from .views import (
     AgriculturalMachineUpdateView,
     FertilizerListView,
     FertilizerUpdateView,
+    FertilizerTableView,
+    FertilizerAutocomplete,
     PesticideListView,
     PesticideUpdateView,
+    PesticideTableView,
+    PesticideAutocomplete,
     AnimalGroupAutocomplete,
     PrepareReportView,
 )
@@ -71,9 +75,13 @@ urlpatterns = [
     path("agri-machines/<uuid:pk>/", AgriculturalMachineUpdateView.as_view(), name="agri_machine_edit"),
 
     path("fertilizers/", FertilizerListView.as_view(), name="fertilizers"),
+    path("fertilizers/table/", FertilizerTableView.as_view(), name="fertilizers_table"),
+    path("fertilizers/autocomplete/", FertilizerAutocomplete.as_view(), name="fertilizer-autocomplete"),
     path("fertilizers/<uuid:pk>/", FertilizerUpdateView.as_view(), name="fertilizer_edit"),
 
     path("pesticides/", PesticideListView.as_view(), name="pesticides"),
+    path("pesticides/table/", PesticideTableView.as_view(), name="pesticides_table"),
+    path("pesticides/autocomplete/", PesticideAutocomplete.as_view(), name="pesticide-autocomplete"),
     path("pesticides/<uuid:pk>/", PesticideUpdateView.as_view(), name="pesticide_edit"),
 ]
 

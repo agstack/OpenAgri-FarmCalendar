@@ -23,7 +23,8 @@ from .tests_validation import ApiTestCase, ref
 
 PAGES = ['/farm-crops/{id}/', '/farm-animals/{id}/', '/agri-machines/{id}/', '/generic-assets/{id}/',
          '/fertilizers/{id}/', '/pesticides/{id}/', '/reports/livestock/', '/activities-autocomplete/?term=a',
-         '/farm-animals/animal-group-autocomplete/?term=a']
+         '/farm-animals/animal-group-autocomplete/?term=a', '/fertilizers/table/', '/pesticides/table/',
+         '/fertilizers/autocomplete/?q=a', '/pesticides/autocomplete/?q=a']
 
 
 def signed_in_client():
