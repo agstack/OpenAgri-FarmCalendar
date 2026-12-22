@@ -2,6 +2,8 @@
 
 from rest_framework import permissions, viewsets
 
+from .common import ProtectedDestroyMixin
+
 from farm_management.models import (
     GenericFarmAsset,
     FarmCrop,
@@ -25,7 +27,7 @@ class GenericFarmAssetSerializerViewSet(viewsets.ModelViewSet):
     filterset_fields = ['name', 'parcel', 'status']
 
 
-class FarmCropViewSet(viewsets.ModelViewSet):
+class FarmCropViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
     """API endpoint that allows FarmCrop to be viewed or edited."""
     queryset = FarmCrop.objects.all().order_by('-created_at')
     serializer_class = FarmCropSerializer

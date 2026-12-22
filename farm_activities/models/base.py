@@ -73,7 +73,9 @@ class FarmCalendarActivity(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, db_index=True, editable=False, unique=True,
                           blank=False, null=False, verbose_name='ID')
 
-    activity_type = models.ForeignKey(FarmCalendarActivityType, on_delete=models.CASCADE)
+    # PROTECT: a type, parcel or crop that records still use cannot be deleted (the API answers 409); one
+    # DELETE used to take every record under it with it, for every farm.
+    activity_type = models.ForeignKey(FarmCalendarActivityType, on_delete=models.PROTECT)
     title = models.CharField(max_length=200, blank=True)
     start_datetime = models.DateTimeField(default=datetime.date.today)
     end_datetime = models.DateTimeField(blank=True, null=True)
@@ -87,7 +89,7 @@ class FarmCalendarActivity(models.Model):
 
     parcel = models.ForeignKey(
         'farm_management.FarmParcel',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         null=True,
         blank=True,
         verbose_name=_('Has Parcel')

@@ -40,7 +40,7 @@
             </div>
 
             <div class="card-body">
-                {% include 'snippets/data_tables/_data_tables.html' with ignore_dt_status=True data=data_json data_form=data_form datatable_fields=datatable_fields row_id_field='pk' asset_base_url=asset_base_url asset_base_api_url=asset_base_api_url table_id='assetsDatatable' extra_deletion_confirmation_message="The deletion of this activity type cannot be undone, and it will remove any instances of this activity from the calendar. Do you wish to proceed?" %}
+                {% include 'snippets/data_tables/_data_tables.html' with ignore_dt_status=True data=data_json data_form=data_form datatable_fields=datatable_fields row_id_field='pk' asset_base_url=asset_base_url asset_base_api_url=asset_base_api_url table_id='assetsDatatable' extra_deletion_confirmation_message="The deletion of this activity type cannot be undone. A type that calendar entries still use is kept, and the deletion refused. Do you wish to proceed?" %}
             </div>
         </div>
     </div>

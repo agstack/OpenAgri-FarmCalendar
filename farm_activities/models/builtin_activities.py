@@ -86,7 +86,7 @@ class CropStressIndicatorObservation(Observation):
         verbose_name = "Crop Stress Indicator Observation"
         verbose_name_plural = "Crop Stress Indicator Observations"
 
-    crop = models.ForeignKey('farm_management.FarmCrop', on_delete=models.CASCADE, blank=False, null=False)
+    crop = models.ForeignKey('farm_management.FarmCrop', on_delete=models.PROTECT, blank=False, null=False)
 
 class CropGrowthStageObservation(Observation):
     """An observation of a crop's growth stage: the observed property, value and unit, for one crop.
@@ -100,7 +100,7 @@ class CropGrowthStageObservation(Observation):
         verbose_name = "Crop Growth Stage Observation"
         verbose_name_plural = "Crop Growth Stage Observations"
 
-    crop = models.ForeignKey('farm_management.FarmCrop', on_delete=models.CASCADE, blank=False, null=False)
+    crop = models.ForeignKey('farm_management.FarmCrop', on_delete=models.PROTECT, blank=False, null=False)
 
 
 class YieldPredictionObservation(BaseParcelAreaObservation):
@@ -319,7 +319,7 @@ class CropPlantingActivity(FarmCalendarActivity):
     # OCSM term hasAgriCrop
     crop = models.ForeignKey(
         'farm_management.FarmCrop',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         blank=False,
         null=False,
     )
@@ -349,7 +349,7 @@ class CropHarvestActivity(FarmCalendarActivity):
     # OCSM term hasAgriCrop
     crop = models.ForeignKey(
         'farm_management.FarmCrop',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         blank=False,
         null=False,
     )
@@ -377,7 +377,7 @@ class StartCultivationActivity(FarmCalendarActivity):
     # OCSM term hasAgriCrop
     crop = models.ForeignKey(
         'farm_management.FarmCrop',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         blank=False,
         null=False,
     )
@@ -401,7 +401,7 @@ class EndCultivationActivity(FarmCalendarActivity):
     # OCSM term hasAgriCrop
     crop = models.ForeignKey(
         'farm_management.FarmCrop',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         blank=False,
         null=False,
     )

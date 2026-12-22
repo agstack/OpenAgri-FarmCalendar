@@ -2,6 +2,8 @@
 
 from rest_framework import permissions, viewsets
 
+from .common import ProtectedDestroyMixin
+
 from farm_activities.models import (
     FarmCalendarActivity,
     FarmCalendarActivityType,
@@ -76,7 +78,7 @@ from ..filters import (
 )
 
 
-class FarmCalendarActivityTypeViewSet(viewsets.ModelViewSet):
+class FarmCalendarActivityTypeViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
     """API endpoint that allows FarmCalendarActivityType to be viewed or edited."""
     queryset = FarmCalendarActivityType.objects.all().order_by('-name')
     serializer_class = FarmCalendarActivityTypeSerializer

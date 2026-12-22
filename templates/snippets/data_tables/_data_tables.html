@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     $('#{{ table_id|default:"datatable" }}').DataTable().row($row).remove().draw();
                 },
                 error: function(xhr) {
-                    alertify.error('Deletion failed.');
+                    alertify.error((xhr.responseJSON && xhr.responseJSON.detail) || 'Deletion failed.');
                 }
             });
         }

@@ -7,6 +7,7 @@ from django.db import DatabaseError
 from django.contrib.auth.backends import BaseBackend
 from django.contrib.auth import get_user_model
 from django.contrib.auth import authenticate
+from django.contrib.auth.hashers import make_password
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
 
@@ -43,22 +44,18 @@ class CustomJWTAuthenticationBackend(BaseBackend):
         doesn't exist and isn't created, or when saving it fails (the error is logged).
         """
         User = get_user_model()
+        lookup = {settings.JWT_LOCAL_USER_ID_FIELD: user_id}
+        if not settings.AUTO_CREATE_AUTH_USER:
+            return User.objects.filter(**lookup).first()
+        # get_or_create: a new user's first page load sends several requests at once, and the second to find no
+        # user must get the one the first created, not a duplicate-key error.
         try:
-            return User.objects.get(**{settings.JWT_LOCAL_USER_ID_FIELD: user_id})
-        except User.DoesNotExist:
-            if settings.AUTO_CREATE_AUTH_USER:
-                new_user = User.objects.create_user(**{
-                    settings.JWT_LOCAL_USER_ID_FIELD: user_id,
-                    'email': f'{user_id}@farm.calendar',
-                })
-                new_user.set_unusable_password()
-                try:
-                    new_user.save()
-                except DatabaseError:
-                    logger.exception("Couldn't save the new local user %s", user_id)
-                else:
-                    return new_user
+            user, _ = User.objects.get_or_create(
+                **lookup, defaults={'email': f'{user_id}@farm.calendar', 'password': make_password(None)})
+        except DatabaseError:
+            logger.exception("Couldn't save the new local user %s", user_id)
             return None
+        return user
 
 
 class CustomJWTAuthentication(BaseAuthentication):

@@ -10,7 +10,8 @@ import jwt
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management.base import CommandError
-from django.db import DatabaseError
+from django.db import DatabaseError, IntegrityError
+from django.db.models import QuerySet
 from django.test import Client, TestCase, override_settings
 from shapely.geometry import Point
 
@@ -92,10 +93,29 @@ class SwallowedErrorsTestCase(TestCase):
 
     def test_a_new_local_user_that_cant_be_saved_is_logged(self):
         token = jwt.encode({'user_id': 'newcomer'}, settings.JWT_SIGNING_KEY, algorithm=settings.JWT_ALG)
-        with patch.object(User, 'save', side_effect=[None, DatabaseError('database went away')]), \
+        with patch.object(User, 'save', side_effect=DatabaseError('database went away')), \
                 self.assertLogs('farm_calendar.utils.auth_backends', level='ERROR') as logs:
             self.assertIsNone(CustomJWTAuthenticationBackend().authenticate(None, token))
         self.assertIn("Couldn't save the new local user newcomer", logs.output[0])
+
+    def test_a_user_created_by_a_parallel_first_request_is_found_not_duplicated(self):
+        # Two of a new user's first requests both find no user; the second's create then hits the unique
+        # username, and it must come back with the user the first request made (it used to be a 500).
+        token = jwt.encode({'user_id': 'twin'}, settings.JWT_SIGNING_KEY, algorithm=settings.JWT_ALG)
+        User.objects.create_user(username='twin', email='twin@farm.calendar')  # the first request's work
+        original_get, looked_up = QuerySet.get, []
+
+        def not_there_the_first_time(queryset, *args, **kwargs):
+            looked_up.append(kwargs)
+            if len(looked_up) == 1:
+                raise User.DoesNotExist
+            return original_get(queryset, *args, **kwargs)
+
+        with patch.object(QuerySet, 'get', not_there_the_first_time), \
+                patch.object(QuerySet, 'create', side_effect=IntegrityError('duplicate key value violates unique constraint')):
+            user = CustomJWTAuthenticationBackend().authenticate(None, token)
+        self.assertEqual(user.username, 'twin')
+        self.assertEqual(User.objects.filter(username='twin').count(), 1)
 
     @override_settings(AGSTACK_ASSET_REGISTY_API_URL='http://agstack.example/', AGSTACK_AUTO_FALLBACK=True)
     def test_an_asset_registry_failure_is_logged_and_a_local_geo_id_used(self):

@@ -11,9 +11,10 @@ from ..serializers import (
 )
 
 from ..filters import FarmParcelFilter
+from .common import ProtectedDestroyMixin
 
 
-class FarmViewSet(viewsets.ModelViewSet):
+class FarmViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
     """API endpoint that allows Farm to be viewed or edited."""
     queryset = Farm.objects.all().prefetch_related('farm_parcels').order_by('-created_at')
     serializer_class = FarmSerializer
@@ -21,7 +22,7 @@ class FarmViewSet(viewsets.ModelViewSet):
     filterset_fields = ['name', 'status']
 
 
-class FarmParcelViewSet(viewsets.ModelViewSet):
+class FarmParcelViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
     """API endpoint that allows FarmParcel to be viewed or edited."""
     queryset = FarmParcel.objects.all().prefetch_related('farmcrops').order_by('-created_at')
     serializer_class = FarmParcelSerializer
