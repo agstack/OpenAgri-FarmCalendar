@@ -16,12 +16,15 @@ def decode_jwt(token):
         return None  # Invalid token
 
 def get_token_from_header(request):
-    """Returns the token from an "Authorization: Bearer <token>" header, or None without that header."""
-    auth_header = request.headers.get('Authorization')
-    token = None
-    if auth_header is not None:
-        token = auth_header.split(" ")[1]  # Assumes 'Bearer <token>'
-    return token
+    """Returns the token from an "Authorization: Bearer <token>" header, or None without one.
+
+    A header of another scheme, or one without a token after "Bearer", counts as no header: the request then
+    goes on without a token (or with the cookie's) instead of failing.
+    """
+    scheme, _, token = (request.headers.get('Authorization') or '').strip().partition(' ')
+    if scheme.lower() != 'bearer' or not token.strip():
+        return None
+    return token.strip()
 
 def get_token_from_cookie(request):
     """Returns the token from the JWT_COOKIE_NAME cookie (OpenAgriAuth by default), or None."""
@@ -36,27 +39,12 @@ def get_user_id_from_token(token):
 
 
 def get_token_from_jwt_request(request):
-    """Returns the request's token: from the Authorization header when there is one, otherwise from the cookie."""
-    auth_header = request.headers.get('Authorization')
-    token = None
-    if auth_header is not None:
-        token = auth_header.split(" ")[1]  # Assumes 'Bearer <token>'
-    else:
-        token = get_token_from_cookie(request)
-    return token
+    """Returns the request's token: from the Authorization header when it has one, otherwise from the cookie."""
+    token = get_token_from_header(request)
+    return token if token is not None else get_token_from_cookie(request)
 
 
 def get_user_id_from_jwt_request(request):
     """Returns the user ID from the request's token (header first, then cookie), or None without a valid token."""
-    auth_header = request.headers.get('Authorization')
-    decoded_token = None
-    if auth_header is not None:
-        token = auth_header.split(" ")[1]  # Assumes 'Bearer <token>'
-        decoded_token = decode_jwt(token)
-    else:
-        cookie_token = get_token_from_cookie(request)
-        if cookie_token is not None:
-            decoded_token = decode_jwt(cookie_token)
-    if decoded_token:
-        return decoded_token.get(settings.JWT_USER_ID_FIELD)
-    return None
+    token = get_token_from_jwt_request(request)
+    return get_user_id_from_token(token) if token is not None else None

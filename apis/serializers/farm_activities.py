@@ -158,7 +158,7 @@ class FarmCalendarActivitySerializer(serializers.ModelSerializer):
     hasAgriParcel = URNRelatedField(
         source='parcel',
         class_names=['Parcel'],
-        queryset=FarmParcel.objects.all(),
+        queryset=FarmParcel.active_objects.all(),
         allow_null=True, required=False
     )
 
@@ -357,7 +357,7 @@ class GenericOperationSerializer(FarmCalendarActivitySerializer):
 
     operatedOn = URNRelatedField(
         class_names=['Parcel'],
-        queryset=FarmParcel.objects.all(),
+        queryset=FarmParcel.active_objects.all(),
         source='parcel'
     )
 

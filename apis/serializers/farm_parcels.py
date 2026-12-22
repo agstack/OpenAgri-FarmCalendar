@@ -228,7 +228,7 @@ class FarmParcelSerializer(serializers.ModelSerializer):
     hasGeometry = GeometrySerializerField(source='*', allow_null=True)
     location = LocationSerializerField(source='*')
 
-    farm = URNRelatedField(class_names=['Farm'], queryset=Farm.objects.all())
+    farm = URNRelatedField(class_names=['Farm'], queryset=Farm.active_objects.all())
 
     class Meta:
         """The model the serializer is built on and the fields it shows."""

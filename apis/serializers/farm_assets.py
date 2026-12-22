@@ -25,7 +25,7 @@ class BaseFarmAssetSerializer(serializers.ModelSerializer):
     hasAgriParcel = URNRelatedField(
         source='parcel',
         class_names=['Parcel'],
-        queryset=FarmParcel.objects.all(),
+        queryset=FarmParcel.active_objects.all(),
     )
     dateCreated = serializers.DateTimeField(source='created_at', read_only=True)
     dateModified = serializers.DateTimeField(source='updated_at', read_only=True)

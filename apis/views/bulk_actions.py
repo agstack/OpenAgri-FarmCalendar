@@ -12,6 +12,19 @@ from farm_management.models import FarmAnimal
 from ..serializers import FarmAnimalSerializer, AnimalLactatingActivitySerializer
 
 
+
+def _bulk_shape_problem(data):
+    """What is wrong with the shape of a bulk body, or None: a list of items, each with an `animal` object and
+    an `activities` list."""
+    if not isinstance(data, list):
+        return 'Send a list of items, each with an "animal" object and an "activities" list.'
+    for n, item in enumerate(data, 1):
+        if not isinstance(item, dict) or not isinstance(item.get('animal'), dict) \
+                or not isinstance(item.get('activities'), list):
+            return f'Item {n} must be an object with an "animal" object and an "activities" list.'
+    return None
+
+
 class BulkAnimalActivityItemSerializer(serializers.Serializer):
     """One item of the bulk request and response: an animal and its lactating activities."""
     animal = FarmAnimalSerializer()
@@ -56,6 +69,10 @@ class BulkAnimalLactatingActivitiesView(APIView):
         Responds 201 with each animal and the activities created.
         """
         results = []
+
+        shape_problem = _bulk_shape_problem(request.data)
+        if shape_problem:
+            return Response({'detail': shape_problem}, status=status.HTTP_400_BAD_REQUEST)
 
         for item in request.data:
             # Create the animal first
