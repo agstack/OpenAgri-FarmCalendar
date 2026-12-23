@@ -844,7 +844,7 @@
       },
       "phenomenonTime" : {
         "@id" : "http://www.w3.org/ns/sosa/phenomenonTime",
-        "@type" : "@id"
+        "@type" : "http://www.w3.org/2001/XMLSchema#dateTime"
       },
       "alertSource" : {
         "@id" : "https://smartdatamodels.org/dataModel.Weather/alertSource"
@@ -910,7 +910,7 @@
         "@id" : "https://smartdatamodels.org/dataModel.Agrifood/healthCondition"
       },
       "ObservedProperty" : {
-        "@id" : "http://www.w3.org/ns/sosa/ObservedProperty"
+        "@id" : "http://www.w3.org/ns/sosa/ObservableProperty"
       },
       "ProductKindValue" : {
         "@id" : "http://foodie-cloud.com/model/foodie#ProductKindValue"
@@ -1763,7 +1763,7 @@
         "@type" : "http://www.w3.org/2001/XMLSchema#string"
       },
       "FeautureOfInterest" : {
-        "@id" : "http://www.w3.org/ns/sosa/FeautureOfInterest"
+        "@id" : "http://www.w3.org/ns/sosa/FeatureOfInterest"
       },
       "inXSDDate" : {
         "@id" : "http://www.w3.org/2006/time#inXSDDate",

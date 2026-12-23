@@ -142,7 +142,8 @@ if AGSTACK_ASSET_REGISTY_API_URL is not None:
 
 
 
-REPORTING_API_ROOT = config('REPORTING_API_ROOT', default='http://reporting:8006/api/v1/')
+# With its trailing slash whatever the setting says, so the routes below are joined right.
+REPORTING_API_ROOT = config('REPORTING_API_ROOT', default='http://reporting:8006/api/v1/').strip().rstrip('/') + '/'
 DISABLE_REPORTING = config('DISABLE_REPORTING', default=False, cast=bool)
 if not DISABLE_REPORTING :
     REPORTING_ENDPOINTS = {

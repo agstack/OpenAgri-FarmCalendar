@@ -17,7 +17,7 @@ def get_generic_farm_asset_form(model):
         fields="__all__",
         exclude=['id', 'deleted_at'],
         widgets={
-            'birth_date': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
+            'birth_date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),  # a day; the hour said nothing
             'purchase_date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'animal_group': autocomplete.ListSelect2(url='animal-group-autocomplete'),
 

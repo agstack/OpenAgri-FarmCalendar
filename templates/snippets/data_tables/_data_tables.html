@@ -1,4 +1,12 @@
 {% load static %}
+{% if filter_field %}
+<div class="form-inline mb-2">
+    <label for="{{ table_id|default:'datatable' }}Filter" class="mr-2">Show</label>
+    <select id="{{ table_id|default:'datatable' }}Filter" class="form-control form-control-sm">
+        <option value="">All</option>
+    </select>
+</div>
+{% endif %}
 <table id="{{ table_id|default:'datatable' }}" class="table table-bordered dt-responsive nowrap w-100"></table>
 
 <script>
@@ -43,10 +51,25 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const rowIdField = '{{ row_id_field|default:"pk" }}';
 
-    $('#{{ table_id|default:"datatable" }}').DataTable(Object.assign({
+    const table = $('#{{ table_id|default:"datatable" }}').DataTable(Object.assign({
         rowId: rowIdField,
         columns: columns,
-    }, source)).on('click', '.edit-row', function() {
+        pageLength: 25,
+    }, source));
+    {% if filter_field %}
+    // A drop-down over the table with the values of one column (e.g. the species), to show one of them.
+    const filterColumn = columns.findIndex(function (c) { return c.data === 'fields.{{ filter_field }}'; });
+    if (filterColumn >= 0 && !source.serverSide) {
+        const $filter = $('#{{ table_id|default:"datatable" }}Filter');
+        const values = [...new Set(source.data.map(function (row) { return row.fields['{{ filter_field }}']; }).filter(Boolean))].sort();
+        values.forEach(function (v) { $filter.append($('<option>').val(v).text(v)); });
+        $filter.on('change', function () {
+            const v = this.value;
+            table.column(filterColumn).search(v ? '^' + v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$' : '', true, false).draw();
+        });
+    }
+    {% endif %}
+    table.on('click', '.edit-row', function() {
         const id = $(this).data('id');
         window.location.href = '{{ asset_base_url|default:"" }}' + id;
     }).on('click', '.toggle-active', function() {

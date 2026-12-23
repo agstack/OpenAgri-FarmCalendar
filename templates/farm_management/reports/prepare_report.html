@@ -68,7 +68,7 @@ $('#reportForm').on('submit', function(e) {
     $(this).find('button[type="submit"]').prop('disabled', true);
 
     $.ajax({
-        url: '{{ report_endpoint }}',
+        url: '{{ report_endpoint }}{% if report_query %}?{{ report_query }}{% endif %}',
         type: 'POST',
         crossDomain: true,
         headers: {
@@ -94,7 +94,7 @@ function checkReportStatus() {
     if (!reportUuid) return;
 
     // Construct the download URL
-    const downloadUrl = '{{ report_result_base_endpoint }}' + reportUuid;
+    const downloadUrl = '{{ report_result_base_endpoint }}' + reportUuid + '/';
 
     // Try to download the file
     $.ajax({

@@ -74,6 +74,7 @@ class BaseFarmAssetListManagementView(LoginRequiredMixin, ListView, FormMixin):
         context['asset_base_api_url'] = self.get_asset_base_api_url()
         context['table_id'] = f'{self.model.__name__}Table'
         context['datatable_fields'] = self.datatable_fields
+        context['filter_field'] = getattr(self, 'filter_field', None)
         context['model_name'] = self.model._meta.verbose_name
         context['id_edit'] = False
 
@@ -172,6 +173,7 @@ class FarmAnimalListView(BaseFarmAssetListManagementView):
     form_class = get_generic_farm_asset_form(FarmAnimal)
     datatable_fields = ['national_id', 'species', 'breed', 'animal_group', 'parcel', 'entry_date', 'leaving_date',
                         'previous_owner']
+    filter_field = 'species'  # a drop-down over the table to show one species
 
 
 class AgriculturalMachineUpdateView(BaseFarmAssetUpdateView):

@@ -1,5 +1,6 @@
 """The page that requests a report from the Reporting service."""
 
+from urllib.parse import urlencode
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -36,6 +37,11 @@ class PrepareReportView(LoginRequiredMixin, TemplateView):
         report_result_base_endpoint = settings.REPORTING_ENDPOINTS.get('report_result_base')
         context['readable_report_type'] = readable_report_type
         context['report_endpoint'] = report_endpoint
+        # A compost report over every operation needs the activity type named; the other reports need nothing.
+        context['report_query'] = (
+            urlencode({'calendar_activity_type': settings.DEFAULT_CALENDAR_ACTIVITY_TYPES['compost_operation']['name']})
+            if kwargs.get('report_type') == 'composting' else ''
+        )
         context['report_result_base_endpoint'] = report_result_base_endpoint
         token = get_token_from_jwt_request(self.request)
         context['access_token'] = token

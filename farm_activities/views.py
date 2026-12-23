@@ -1,5 +1,6 @@
 """Web pages of the farm calendar: the calendar, registering and editing activities, activity types."""
 
+import uuid
 import json
 
 from django.conf import settings
@@ -27,7 +28,9 @@ class CalendarView(LoginRequiredMixin, View):
     template_name = 'calendar.html'
     def get(self, request):
         """Shows the calendar; the page loads its activities from the calendar_activity_list feed."""
-        return render(request, self.template_name)
+        return render(request, self.template_name, {
+            'activity_types': FarmCalendarActivityType.objects.order_by('name'),
+        })
 
 
 class FarmCalendarActivityTypeListView(LoginRequiredMixin, ListView):
@@ -159,8 +162,16 @@ class FarmCalendarActivityListView(LoginRequiredMixin, View):
     """The feed of activities that the calendar page loads (activities/)."""
     def get(self, _request):
         """Returns every activity as JSON: title, start, end, details, its type's colours and its edit page URL."""
+        activities = FarmCalendarActivity.objects.select_related('activity_type').all()
+        # ?activity_type=<id> keeps one type's activities (the page's drop-down); anything else keeps them all.
+        wanted = _request.GET.get('activity_type', '').strip()
+        if wanted:
+            try:
+                activities = activities.filter(activity_type_id=uuid.UUID(wanted))
+            except ValueError:
+                pass
         activities_json_data = []
-        for activity in FarmCalendarActivity.objects.select_related('activity_type').all():
+        for activity in activities:
             end_time = activity.end_datetime.isoformat() if activity.end_datetime else None
             activities_json_data.append({
                 'title': activity.title,

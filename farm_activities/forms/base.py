@@ -46,8 +46,11 @@ class FarmCalendarActivityForm(forms.ModelForm):
             'parent_activity',
         ]
         widgets = {
-            "start_datetime": forms.DateTimeInput(attrs={"type": "datetime-local"}),
-            "end_datetime": forms.DateTimeInput(attrs={"type": "datetime-local"}),
+            # The value is rendered in the form the browser's input takes (it ignores any other); it is in UTC,
+            # and the page's script shows it in the person's local time and sends the local time back with its
+            # offset, so an activity typed for 10:00 is stored, and shown again, at 10:00 local.
+            "start_datetime": forms.DateTimeInput(attrs={"type": "datetime-local"}, format='%Y-%m-%dT%H:%M'),
+            "end_datetime": forms.DateTimeInput(attrs={"type": "datetime-local"}, format='%Y-%m-%dT%H:%M'),
             "activity_type": forms.HiddenInput(),
         }
 

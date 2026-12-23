@@ -41,6 +41,27 @@
 
 
 {% block on_dom_load_js %}
+// Times: the server keeps and renders UTC; the input shows the person's local time, and on submit the local
+// time goes back with its offset (an ISO string), so what was typed is what is stored and shown again.
+var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+var toLocalInput = function (utcValue) {
+    var d = new Date(utcValue.length === 16 ? utcValue + ':00Z' : utcValue);
+    if (isNaN(d.getTime())) return utcValue;
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+};
+$('input[type="datetime-local"]').each(function () {
+    if (this.value) this.value = toLocalInput(this.value);
+});
+$('form').on('submit', function () {
+    $(this).find('input[type="datetime-local"]').each(function () {
+        if (!this.value) return;
+        var local = new Date(this.value);  // read as local time
+        if (isNaN(local.getTime())) return;
+        this.type = 'text';
+        this.value = local.toISOString();
+    });
+});
+
 {% if is_edit %}
     $('#deleteButton').on('click', function () {
         // Get the delete URL from the button's data-url attribute
